@@ -2,7 +2,7 @@
 
 Ein kleines Fahrspiel im Browser auf den Straßen von Langenlebarn. Öffne `index.html` im Browser oder starte in diesem Verzeichnis `python3 -m http.server` und rufe `http://localhost:8000` auf.
 
-Fahre mit den Pfeiltasten oder WASD beziehungsweise auf einem Touchgerät mit der Bildschirmsteuerung. Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen. Mit den Plus- und Minusknöpfen oder dem Mausrad über der Karte kannst du zoomen. Folge dem Pfeil und fahre in die Nähe von Hanna, Ronja und Anton, um sie abzuholen. Mit dem Zurücksetzen-Knopf kehrst du zum Startpunkt zurück, ohne bereits abgeholte Kinder zu verlieren.
+Fahre mit den Pfeiltasten oder WASD beziehungsweise auf einem Touchgerät mit der Bildschirmsteuerung. Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen. Mit der Taste 1 zoomst du in die Karte hinein, mit 2 heraus; alternativ kannst du die Plus- und Minusknöpfe oder das Mausrad über der Karte verwenden. Folge dem Pfeil und fahre in die Nähe von Hanna, Ronja und Anton, um sie abzuholen. Mit dem Zurücksetzen-Knopf kehrst du zum Startpunkt zurück, ohne bereits abgeholte Kinder zu verlieren.
 
 Die Übersichtskarte zeigt das Auto als roten Pfeil und die noch unterwegs fahrenden Kinder als farbige Punkte. Der grüne Rahmen markiert den aktuellen Kartenausschnitt. Anleitung, Kinderübersicht und Übersichtskarte lassen sich mit × schließen und über ihre Schaltflächen wieder öffnen.
 

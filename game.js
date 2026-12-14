@@ -651,6 +651,11 @@
 
   const keyMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
   window.addEventListener("keydown", event => {
+    if (event.key === "1" || event.key === "2") {
+      event.preventDefault();
+      if (!event.repeat) setZoom(zoomLevel + (event.key === "1" ? 1 : -1));
+      return;
+    }
     const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
     if (key) {
       event.preventDefault();
