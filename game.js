@@ -12,7 +12,9 @@
   const soundToggle = document.getElementById("sound-toggle");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
-  const start = { x: 1281.2, y: 1135.2, angle: -Math.PI / 2 - 0.15 };
+  const start = { x: 985.5, y: 1077.9, angle: -1.87 };
+  // The starting access road meets the cyclists' network at this junction.
+  const cyclistNetworkStart = { x: 973, y: 1036.2 };
   const car = { ...start, velocity: 0 };
   const camera = { x: car.x, y: car.y };
   const world = { width: 2590, height: 1776 };
@@ -36,7 +38,7 @@
         if (!to.neighbors.includes(from)) to.neighbors.push(from);
       }
     }
-    const origin = nodes.get(`${start.x},${start.y}`);
+    const origin = nodes.get(`${cyclistNetworkStart.x},${cyclistNetworkStart.y}`);
     if (!origin) throw new Error("Startpunkt ist nicht mit dem Straßennetz verbunden");
     const reachable = [origin];
     const visited = new Set(reachable);
@@ -754,6 +756,25 @@
   });
   zoomIn.addEventListener("click", () => setZoom(zoomLevel + 1));
   zoomOut.addEventListener("click", () => setZoom(zoomLevel - 1));
+  canvas.addEventListener("contextmenu", event => {
+    event.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = camera.x + (event.clientX - rect.left - width / 2) / scale;
+    const y = camera.y + (event.clientY - rect.top - height / 2) / scale;
+    const coordinates = `${x.toFixed(1)}, ${y.toFixed(1)}`;
+    if (!navigator.clipboard?.writeText) {
+      console.error("Clipboard API ist nicht verfügbar.");
+      notify("Zwischenablage ist nicht verfügbar.");
+      return;
+    }
+    navigator.clipboard.writeText(coordinates).then(
+      () => notify(`Koordinaten kopiert: ${coordinates}`),
+      error => {
+        console.error("Koordinaten konnten nicht kopiert werden.", error);
+        notify("Koordinaten konnten nicht kopiert werden.");
+      }
+    );
+  });
   canvas.addEventListener("wheel", event => {
     if (event.ctrlKey || event.deltaY === 0) return;
     event.preventDefault();
