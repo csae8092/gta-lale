@@ -9,6 +9,7 @@
   const countDisplay = document.getElementById("count");
   const discoveryText = document.getElementById("discovery-text");
   const toast = document.getElementById("toast");
+  const soundToggle = document.getElementById("sound-toggle");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
   const start = { x: 1281.2, y: 1135.2, angle: -Math.PI / 2 - 0.15 };
@@ -83,6 +84,11 @@
   let zoomLevel = 0;
   let lastTime = 0;
   let toastTimer;
+  let soundEnabled = true;
+  let audioContext;
+  let masterGain;
+  let engineOscillator;
+  let engineGain;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -599,6 +605,71 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
   }
 
+  function updateSoundToggle() {
+    soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+    soundToggle.setAttribute("aria-label", soundEnabled ? "Ton ausschalten" : "Ton einschalten");
+    soundToggle.setAttribute("title", soundEnabled ? "Ton ausschalten" : "Ton einschalten");
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  }
+
+  function startAudio() {
+    if (!soundEnabled) return;
+    if (!window.AudioContext) {
+      soundEnabled = false;
+      soundToggle.disabled = true;
+      updateSoundToggle();
+      notify("Audio wird von diesem Browser nicht unterstützt.");
+      return;
+    }
+    if (!audioContext) {
+      audioContext = new window.AudioContext();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(audioContext.destination);
+
+      const filter = audioContext.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 420;
+      engineOscillator = audioContext.createOscillator();
+      engineOscillator.type = "sawtooth";
+      engineOscillator.frequency.value = 48;
+      engineGain = audioContext.createGain();
+      engineGain.gain.value = 0.0001;
+      engineOscillator.connect(filter);
+      filter.connect(engineGain);
+      engineGain.connect(masterGain);
+      engineOscillator.start();
+    }
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => notify("Der Ton konnte nicht gestartet werden."));
+    }
+  }
+
+  function updateEngineSound() {
+    if (!soundEnabled || !audioContext || !engineOscillator || !engineGain) return;
+    const speed = Math.abs(car.velocity);
+    engineOscillator.frequency.value = 48 + speed * 2;
+    engineGain.gain.setTargetAtTime(speed > 0.5 ? Math.min(0.08, 0.02 + speed * 0.001) : 0.0001, audioContext.currentTime, 0.08);
+  }
+
+  function playPickupSound() {
+    if (!soundEnabled || !audioContext) return;
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const startAt = audioContext.currentTime + index * 0.09;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.2);
+      oscillator.connect(gain);
+      gain.connect(masterGain);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 0.21);
+    });
+  }
+
   function update(dt) {
     for (const cyclist of cyclists) {
       if (!cyclist.collected) advanceCyclist(cyclist, dt);
@@ -634,11 +705,13 @@
         const remaining = cyclists.length - found;
         discoveryText.textContent = remaining === 0 ? "Alle Kinder sind an Bord!" : `Noch ${remaining} ${remaining === 1 ? "Kind" : "Kinder"} unterwegs`;
         notify(remaining === 0 ? "Alle Kinder sind an Bord! ✳" : `${cyclist.name} ist eingestiegen! ✳`);
+        playPickupSound();
       }
     }
     const speed = Math.round(Math.abs(car.velocity));
     speedDisplay.textContent = speed;
     bars.forEach((bar, i) => bar.classList.toggle("active", speed > i * 14 + 2));
+    updateEngineSound();
   }
 
   function frame(time) {
@@ -659,6 +732,7 @@
     const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
     if (key) {
       event.preventDefault();
+      startAudio();
       keys[key] = true;
     }
   });
@@ -670,6 +744,14 @@
     }
   });
   window.addEventListener("blur", () => Object.keys(keys).forEach(key => { keys[key] = false; }));
+  soundToggle.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    updateSoundToggle();
+    startAudio();
+    if (masterGain && audioContext) {
+      masterGain.gain.setTargetAtTime(soundEnabled ? 1 : 0, audioContext.currentTime, 0.04);
+    }
+  });
   zoomIn.addEventListener("click", () => setZoom(zoomLevel + 1));
   zoomOut.addEventListener("click", () => setZoom(zoomLevel - 1));
   canvas.addEventListener("wheel", event => {
@@ -696,6 +778,7 @@
     button.addEventListener("pointerdown", event => {
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
+      startAudio();
       keys[button.dataset.key] = true;
       button.classList.add("pressed");
     });

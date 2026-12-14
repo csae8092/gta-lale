@@ -110,3 +110,8 @@ body{background:radial-gradient(circle at 25px 25px,#fff9 2px,transparent 3px) 0
   .game-topline,.footer{display:none}
   .game-frame{flex:1;height:auto;min-height:450px;max-height:none}
 }
+
+.sound-toggle{position:absolute;top:21px;right:72px;width:44px;height:44px;border:2px solid #395c70;border-radius:13px;background:#fff9dd;color:#395c70;box-shadow:3px 4px 0 #395c70;font-size:19px;cursor:pointer}
+.sound-toggle:hover{background:#ffdf75}
+.sound-toggle:focus-visible{outline:3px solid #e4775d;outline-offset:2px}
+@media(max-width:650px){.sound-toggle{top:12px;right:62px;width:42px;height:42px}}
