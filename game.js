@@ -1,0 +1,709 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const minimap = document.getElementById("minimap");
+  const minimapCtx = minimap.getContext("2d");
+  const speedDisplay = document.getElementById("speed");
+  const countDisplay = document.getElementById("count");
+  const discoveryText = document.getElementById("discovery-text");
+  const toast = document.getElementById("toast");
+  const bars = [...document.querySelectorAll(".speed-bars i")];
+  const keys = { up: false, down: false, left: false, right: false };
+  const start = { x: 1281.2, y: 1135.2, angle: -Math.PI / 2 - 0.15 };
+  const car = { ...start, velocity: 0 };
+  const camera = { x: car.x, y: car.y };
+  const world = { width: 2590, height: 1776 };
+  function makeCyclists() {
+    const nodes = new Map();
+    const insideWorld = ([x, y]) => x >= 0 && x <= world.width && y >= 0 && y <= world.height;
+    function nodeFor([x, y]) {
+      const key = `${x},${y}`;
+      if (!nodes.has(key)) nodes.set(key, { x, y, neighbors: [] });
+      return nodes.get(key);
+    }
+    for (const road of MAP_DATA.roads) {
+      if (road.type === "service" || road.type === "track") continue;
+      for (let i = 1; i < road.p.length; i++) {
+        const a = road.p[i - 1];
+        const b = road.p[i];
+        if (!insideWorld(a) || !insideWorld(b) || (a[0] === b[0] && a[1] === b[1])) continue;
+        const from = nodeFor(a);
+        const to = nodeFor(b);
+        if (!from.neighbors.includes(to)) from.neighbors.push(to);
+        if (!to.neighbors.includes(from)) to.neighbors.push(from);
+      }
+    }
+    const origin = nodes.get(`${start.x},${start.y}`);
+    if (!origin) throw new Error("Startpunkt ist nicht mit dem Straßennetz verbunden");
+    const reachable = [origin];
+    const visited = new Set(reachable);
+    for (let i = 0; i < reachable.length; i++) {
+      for (const neighbor of reachable[i].neighbors) {
+        if (visited.has(neighbor)) continue;
+        visited.add(neighbor);
+        reachable.push(neighbor);
+      }
+    }
+    // Reserve room for the random offset along each starting street.
+    const candidates = reachable.filter(node => Math.hypot(node.x - start.x, node.y - start.y) >= 660);
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const selected = [];
+    for (const candidate of candidates) {
+      if (selected.every(other => Math.hypot(candidate.x - other.x, candidate.y - other.y) >= 220)) {
+        selected.push(candidate);
+        if (selected.length === 3) break;
+      }
+    }
+    if (selected.length !== 3) throw new Error("Nicht genügend entfernte Startpunkte für die Kinder");
+    return [
+      { name: "Hanna", color: "#e87891", speed: 11 },
+      { name: "Ronja", color: "#7d9dce", speed: 10 },
+      { name: "Anton", color: "#e7ae4f", speed: 12 }
+    ].map((child, i) => {
+      const from = selected[i];
+      const to = from.neighbors[Math.floor(Math.random() * from.neighbors.length)];
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      return { ...child, from, to, distance: Math.random() * Math.min(10, length), collected: false };
+    });
+  }
+  const cyclists = makeCyclists();
+  const roadCells = new Map();
+  const cellSize = 64;
+  const carScale = 0.25;
+  const zoomIn = document.getElementById("zoom-in");
+  const zoomOut = document.getElementById("zoom-out");
+  let width = 0;
+  let height = 0;
+  let scale = 1;
+  let zoomLevel = 0;
+  let lastTime = 0;
+  let toastTimer;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    scale = (width < 650 ? 1.65 : 2) * 1.25 ** zoomLevel;
+  }
+
+  function setZoom(level) {
+    zoomLevel = Math.max(-1, Math.min(5, level));
+    scale = (width < 650 ? 1.65 : 2) * 1.25 ** zoomLevel;
+    zoomOut.disabled = zoomLevel === -1;
+    zoomIn.disabled = zoomLevel === 5;
+  }
+
+  function path(points, close = false) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    if (close) ctx.closePath();
+  }
+
+  function drawArea(area) {
+    const colors = {
+      water: "#9bdde3", wood: "#a6d68d", forest: "#a6d68d",
+      farmland: "#f0eab6", meadow: "#c9eaa0", grass: "#c9eaa0",
+      cemetery: "#b8dc98", park: "#bce59d", pitch: "#9bd795"
+    };
+    path(area.p, true);
+    ctx.fillStyle = colors[area.type] || "#d4e5b3";
+    ctx.fill();
+    ctx.strokeStyle = "#9dc984";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawTree(x, y, size, variant) {
+    ctx.fillStyle = "#85b779";
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 3, size, size * 0.76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = variant ? "#75c584" : "#9bdc8d";
+    ctx.strokeStyle = "#568f65";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#dcf5bb";
+    ctx.beginPath();
+    ctx.arc(x - size * 0.2, y - size * 0.2, size * 0.45, Math.PI, Math.PI * 1.65);
+    ctx.stroke();
+    if (variant && size >= 6) {
+      ctx.fillStyle = "#397657";
+      ctx.beginPath();
+      ctx.arc(x - size * 0.22, y, 0.65, 0, Math.PI * 2);
+      ctx.arc(x + size * 0.22, y, 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#397657";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.arc(x, y + size * 0.13, size * 0.2, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+    }
+  }
+
+  function drawLandscape() {
+    ctx.fillStyle = "#d6edac";
+    ctx.fillRect(-500, -500, world.width + 1000, world.height + 1000);
+    MAP_DATA.areas.forEach(drawArea);
+    // Deterministic decorative trees sit below the real street geometry.
+    for (let i = 0; i < 430; i++) {
+      const x = (i * 193.17 + (i % 7) * 31) % world.width;
+      const y = (i * 337.31 + (i % 11) * 13) % world.height;
+      drawTree(x, y, 4 + (i % 4), i % 2);
+      if (i % 5 === 0) {
+        ctx.fillStyle = i % 2 ? "#f58ba1" : "#ffd568";
+        ctx.beginPath();
+        ctx.arc(x + 13, y + 9, 2, 0, Math.PI * 2);
+        ctx.arc(x + 17, y + 7, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    MAP_DATA.waterways.forEach(points => {
+      path(points);
+      ctx.strokeStyle = "#79cbd7";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    });
+  }
+
+  function roadWidth(type) {
+    if (type === "primary" || type === "secondary") return 24;
+    if (type === "tertiary" || type === "unclassified") return 19;
+    if (type === "track" || type === "service") return 10;
+    return 16;
+  }
+
+  function makeMinimapBackground() {
+    const background = document.createElement("canvas");
+    background.width = minimap.width;
+    background.height = minimap.height;
+    const map = background.getContext("2d");
+    map.fillStyle = "#d6edac";
+    map.fillRect(0, 0, background.width, background.height);
+    map.setTransform(background.width / world.width, 0, 0, background.height / world.height, 0, 0);
+    const trace = points => {
+      map.beginPath();
+      points.forEach(([x, y], i) => i ? map.lineTo(x, y) : map.moveTo(x, y));
+    };
+    for (const area of MAP_DATA.areas) {
+      if (area.type !== "water") continue;
+      trace(area.p);
+      map.closePath();
+      map.fillStyle = "#9bdde3";
+      map.fill();
+    }
+    map.lineJoin = "round";
+    map.lineCap = "round";
+    for (const road of MAP_DATA.roads) {
+      trace(road.p);
+      map.strokeStyle = road.type === "primary" ? "#c79561" : "#8fa886";
+      map.lineWidth = roadWidth(road.type) + 18;
+      map.stroke();
+    }
+    for (const road of MAP_DATA.roads) {
+      trace(road.p);
+      map.strokeStyle = road.type === "primary" ? "#f8e5bb" : "#f9f6e5";
+      map.lineWidth = roadWidth(road.type);
+      map.stroke();
+    }
+    return background;
+  }
+  const minimapBackground = makeMinimapBackground();
+
+  for (const road of MAP_DATA.roads) {
+    const radius = roadWidth(road.type) / 2;
+    for (let i = 1; i < road.p.length; i++) {
+      const [x1, y1] = road.p[i - 1];
+      const [x2, y2] = road.p[i];
+      const segment = { x1, y1, x2, y2, radius };
+      for (let x = Math.floor((Math.min(x1, x2) - radius) / cellSize); x <= Math.floor((Math.max(x1, x2) + radius) / cellSize); x++) {
+        for (let y = Math.floor((Math.min(y1, y2) - radius) / cellSize); y <= Math.floor((Math.max(y1, y2) + radius) / cellSize); y++) {
+          const key = `${x},${y}`;
+          if (!roadCells.has(key)) roadCells.set(key, []);
+          roadCells.get(key).push(segment);
+        }
+      }
+    }
+  }
+
+  function pointOnRoad(x, y) {
+    const segments = roadCells.get(`${Math.floor(x / cellSize)},${Math.floor(y / cellSize)}`) || [];
+    return segments.some(segment => {
+      const dx = segment.x2 - segment.x1;
+      const dy = segment.y2 - segment.y1;
+      const lengthSquared = dx * dx + dy * dy;
+      const t = lengthSquared ? Math.max(0, Math.min(1, ((x - segment.x1) * dx + (y - segment.y1) * dy) / lengthSquared)) : 0;
+      return Math.hypot(x - segment.x1 - t * dx, y - segment.y1 - t * dy) <= segment.radius;
+    });
+  }
+
+  function carOnRoad(x, y, angle) {
+    const forwardX = Math.cos(angle);
+    const forwardY = Math.sin(angle);
+    for (const forward of [-5, 0, 5]) {
+      for (const side of [-3.25, 0, 3.25]) {
+        if (!pointOnRoad(x + forward * forwardX - side * forwardY, y + forward * forwardY + side * forwardX)) return false;
+      }
+    }
+    return true;
+  }
+
+  function turnCar(angle, dt) {
+    if (carOnRoad(car.x, car.y, angle)) {
+      car.angle = angle;
+      return;
+    }
+    // A small nudge away from the curb gives the car room to turn.
+    const nudge = Math.min(0.5, 10 * dt);
+    for (let i = 0; i < 8; i++) {
+      const direction = i * Math.PI / 4;
+      const x = car.x + Math.cos(direction) * nudge;
+      const y = car.y + Math.sin(direction) * nudge;
+      if (x >= 0 && x <= world.width && y >= 0 && y <= world.height &&
+          carOnRoad(x, y, car.angle) && carOnRoad(x, y, angle)) {
+        car.x = x;
+        car.y = y;
+        car.angle = angle;
+        return;
+      }
+    }
+  }
+
+  function moveCar(dx, dy, assistTime) {
+    const fits = (x, y) => x >= 0 && x <= world.width && y >= 0 && y <= world.height && carOnRoad(x, y, car.angle);
+    if (fits(car.x + dx, car.y + dy)) {
+      car.x += dx;
+      car.y += dy;
+      return true;
+    }
+    // Slide along a nearby street rather than stopping on its edge.
+    const segments = roadCells.get(`${Math.floor(car.x / cellSize)},${Math.floor(car.y / cellSize)}`) || [];
+    let best = null;
+    let bestProgress = 0;
+    for (const segment of segments) {
+      const length = Math.hypot(segment.x2 - segment.x1, segment.y2 - segment.y1);
+      if (!length) continue;
+      const tx = (segment.x2 - segment.x1) / length;
+      const ty = (segment.y2 - segment.y1) / length;
+      const along = dx * tx + dy * ty;
+      const progress = along * along;
+      if (progress > bestProgress && fits(car.x + tx * along, car.y + ty * along)) {
+        best = { x: car.x + tx * along, y: car.y + ty * along, tx, ty };
+        bestProgress = progress;
+      }
+    }
+    if (!best || bestProgress < (dx * dx + dy * dy) * 0.25) return false;
+    car.x = best.x;
+    car.y = best.y;
+    if (assistTime) {
+      let roadAngle = Math.atan2(best.ty, best.tx);
+      if (Math.cos(roadAngle - car.angle) < 0) roadAngle += Math.PI;
+      const difference = Math.atan2(Math.sin(roadAngle - car.angle), Math.cos(roadAngle - car.angle));
+      turnCar(car.angle + Math.max(-2 * assistTime, Math.min(2 * assistTime, difference)), assistTime);
+    }
+    return true;
+  }
+
+  function drawRoads() {
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const road of MAP_DATA.roads) {
+      path(road.p);
+      ctx.strokeStyle = "#9eb995";
+      ctx.lineWidth = roadWidth(road.type) + 3;
+      ctx.stroke();
+    }
+    for (const road of MAP_DATA.roads) {
+      path(road.p);
+      ctx.strokeStyle = road.type === "primary" ? "#ffedbb" : "#fff8e4";
+      ctx.lineWidth = roadWidth(road.type);
+      ctx.stroke();
+    }
+    for (const road of MAP_DATA.roads) {
+      if (road.type !== "primary") continue;
+      path(road.p);
+      ctx.strokeStyle = "#ddcda9";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([8, 9]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (const rail of MAP_DATA.rails) {
+      path(rail);
+      ctx.strokeStyle = "#8c9884";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      path(rail);
+      ctx.strokeStyle = "#f4efda";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawBuildings() {
+    const roofs = ["#f39983", "#f6bb85", "#f5d385", "#e99191", "#d8a5c9", "#a9cddd"];
+    MAP_DATA.buildings.forEach((points, index) => {
+      ctx.save();
+      ctx.translate(2, 3);
+      path(points, true);
+      ctx.fillStyle = "#9fbb92";
+      ctx.fill();
+      ctx.restore();
+      path(points, true);
+      ctx.fillStyle = roofs[index % roofs.length];
+      ctx.strokeStyle = "#a6776e";
+      ctx.lineWidth = 1;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  function label(text, x, y, rotation = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.textAlign = "center";
+    ctx.font = "700 10px 'DM Sans', sans-serif";
+    ctx.letterSpacing = "1px";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#f7f3df";
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = "#9a9d83";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function drawCar() {
+    ctx.save();
+    ctx.translate(car.x, car.y);
+    ctx.rotate(car.angle + Math.PI / 2);
+    ctx.scale(carScale, carScale);
+    ctx.fillStyle = "#4a5a424d";
+    ctx.beginPath();
+    ctx.ellipse(3, 5, 13, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#33483c";
+    ctx.fillRect(-13, -12, 4, 8);
+    ctx.fillRect(9, -12, 4, 8);
+    ctx.fillRect(-13, 7, 4, 8);
+    ctx.fillRect(9, 7, 4, 8);
+    ctx.fillStyle = "#f36f60";
+    ctx.strokeStyle = "#304e61";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-11, -19, 22, 38, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f9d27c";
+    ctx.fillRect(-8, -17, 4, 3);
+    ctx.fillRect(4, -17, 4, 3);
+    ctx.fillStyle = "#b9dcd2";
+    ctx.beginPath();
+    ctx.roundRect(-8, -8, 16, 8, 2);
+    ctx.fill();
+    ctx.fillStyle = "#304e61";
+    ctx.beginPath();
+    ctx.arc(-3.5, -4.5, 1, 0, Math.PI * 2);
+    ctx.arc(3.5, -4.5, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f3a087";
+    ctx.beginPath();
+    ctx.roundRect(-8, 2, 16, 9, 2);
+    ctx.fill();
+    ctx.fillStyle = "#b9dcd2";
+    ctx.fillRect(-7, 12, 14, 3);
+    ctx.restore();
+  }
+
+  function cyclistPosition(cyclist) {
+    const dx = cyclist.to.x - cyclist.from.x;
+    const dy = cyclist.to.y - cyclist.from.y;
+    const fraction = cyclist.distance / Math.hypot(dx, dy);
+    return {
+      x: cyclist.from.x + dx * fraction,
+      y: cyclist.from.y + dy * fraction,
+      angle: Math.atan2(dy, dx)
+    };
+  }
+
+  function advanceCyclist(cyclist, dt) {
+    let remaining = cyclist.speed * dt;
+    while (remaining > 0) {
+      const length = Math.hypot(cyclist.to.x - cyclist.from.x, cyclist.to.y - cyclist.from.y);
+      const untilJunction = length - cyclist.distance;
+      if (remaining < untilJunction) {
+        cyclist.distance += remaining;
+        break;
+      }
+      remaining -= untilJunction;
+      const previous = cyclist.from;
+      cyclist.from = cyclist.to;
+      const options = cyclist.from.neighbors.filter(node => node !== previous);
+      cyclist.to = options.length ? options[Math.floor(Math.random() * options.length)] : previous;
+      cyclist.distance = 0;
+    }
+  }
+
+  function drawCyclist(cyclist) {
+    const position = cyclistPosition(cyclist);
+    ctx.save();
+    ctx.translate(position.x, position.y);
+    ctx.save();
+    ctx.rotate(position.angle + Math.PI / 2);
+    ctx.lineCap = "round";
+    ctx.fillStyle = "#344b3b";
+    ctx.beginPath();
+    ctx.ellipse(0, -3.4, 0.9, 1.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 3.4, 0.9, 1.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#344b3b";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -3.4);
+    ctx.lineTo(0, 3.4);
+    ctx.moveTo(-2, -2.2);
+    ctx.lineTo(2, -2.2);
+    ctx.stroke();
+    ctx.fillStyle = cyclist.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.9, 2.2, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f6d4ac";
+    ctx.beginPath();
+    ctx.arc(0, -1.6, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.font = `700 ${11 / scale}px 'DM Sans', sans-serif`;
+    ctx.lineWidth = 3 / scale;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fcf9eb";
+    ctx.strokeText(cyclist.name, 0, -6);
+    ctx.fillStyle = "#344b3b";
+    ctx.fillText(cyclist.name, 0, -6);
+    ctx.restore();
+  }
+
+  function drawWaypoint() {
+    const remaining = cyclists.filter(cyclist => !cyclist.collected).map(cyclistPosition);
+    if (!remaining.length) return;
+    const nearest = remaining.reduce((best, position) =>
+      Math.hypot(position.x - car.x, position.y - car.y) < Math.hypot(best.x - car.x, best.y - car.y) ? position : best
+    );
+    const distance = Math.hypot(nearest.x - car.x, nearest.y - car.y);
+    if (distance < 70) return;
+    const angle = Math.atan2(nearest.y - car.y, nearest.x - car.x);
+    ctx.save();
+    ctx.translate(car.x + Math.cos(angle) * 48, car.y + Math.sin(angle) * 48);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#fcf9eb";
+    ctx.strokeStyle = "#344d3e";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e4775d";
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(-4, -5);
+    ctx.lineTo(-2, 0);
+    ctx.lineTo(-4, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMinimap() {
+    const sx = minimap.width / world.width;
+    const sy = minimap.height / world.height;
+    minimapCtx.drawImage(minimapBackground, 0, 0);
+    minimapCtx.strokeStyle = "#466b54";
+    minimapCtx.lineWidth = 2;
+    minimapCtx.strokeRect(
+      (camera.x - width / (2 * scale)) * sx,
+      (camera.y - height / (2 * scale)) * sy,
+      width / scale * sx,
+      height / scale * sy
+    );
+    for (const cyclist of cyclists) {
+      if (cyclist.collected) continue;
+      const position = cyclistPosition(cyclist);
+      minimapCtx.beginPath();
+      minimapCtx.arc(position.x * sx, position.y * sy, 4, 0, Math.PI * 2);
+      minimapCtx.fillStyle = cyclist.color;
+      minimapCtx.strokeStyle = "#344d3e";
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.fill();
+      minimapCtx.stroke();
+    }
+    minimapCtx.save();
+    minimapCtx.translate(car.x * sx, car.y * sy);
+    minimapCtx.rotate(car.angle);
+    minimapCtx.beginPath();
+    minimapCtx.moveTo(8, 0);
+    minimapCtx.lineTo(-5, -5);
+    minimapCtx.lineTo(-3, 0);
+    minimapCtx.lineTo(-5, 5);
+    minimapCtx.closePath();
+    minimapCtx.fillStyle = "#e4775d";
+    minimapCtx.strokeStyle = "#344d3e";
+    minimapCtx.lineWidth = 2;
+    minimapCtx.fill();
+    minimapCtx.stroke();
+    minimapCtx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-camera.x, -camera.y);
+    drawLandscape();
+    drawRoads();
+    drawBuildings();
+    label("WIENER STRASSE", 1540, 588, 0.02);
+    label("KIRCHENGASSE", 854, 901, 1.34);
+    label("DONAULÄNDE", 1120, 529, -0.02);
+    label("BAHNWEG", 1075, 1196, -0.08);
+    cyclists.filter(cyclist => !cyclist.collected).forEach(drawCyclist);
+    drawCar();
+    drawWaypoint();
+    ctx.restore();
+    drawMinimap();
+  }
+
+  function notify(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  function update(dt) {
+    for (const cyclist of cyclists) {
+      if (!cyclist.collected) advanceCyclist(cyclist, dt);
+    }
+    const steering = Number(keys.right) - Number(keys.left);
+    if (keys.up && (!steering || car.velocity < 30)) car.velocity += 85 * dt;
+    if (keys.down) car.velocity -= 100 * dt;
+    if (!keys.up && !keys.down) car.velocity *= Math.exp(-1.5 * dt);
+    car.velocity = Math.max(-25, Math.min(55, car.velocity));
+    if (Math.abs(car.velocity) < 0.2 && !keys.up && !keys.down) car.velocity = 0;
+    if (steering && car.velocity > 30) car.velocity = Math.max(30, car.velocity - 20 * dt);
+    const direction = car.velocity < -0.2 ? -1 : 1;
+    const turnSpeed = Math.max(3.2, Math.min(7, Math.abs(car.velocity) * 0.22));
+    if (steering) turnCar(car.angle + steering * direction * turnSpeed * dt, dt);
+    const distance = car.velocity * dt;
+    const steps = Math.ceil(Math.abs(distance));
+    for (let i = 0; i < steps; i++) {
+      if (!moveCar(Math.cos(car.angle) * distance / steps, Math.sin(car.angle) * distance / steps, steering ? 0 : dt / steps)) {
+        car.velocity = 0;
+        break;
+      }
+    }
+    const follow = 1 - Math.exp(-5 * dt);
+    camera.x += (car.x - camera.x) * follow;
+    camera.y += (car.y - camera.y) * follow;
+    for (const cyclist of cyclists) {
+      if (cyclist.collected) continue;
+      const position = cyclistPosition(cyclist);
+      if (Math.hypot(car.x - position.x, car.y - position.y) < 25) {
+        cyclist.collected = true;
+        const found = cyclists.filter(item => item.collected).length;
+        countDisplay.textContent = found;
+        const remaining = cyclists.length - found;
+        discoveryText.textContent = remaining === 0 ? "Alle Kinder sind an Bord!" : `Noch ${remaining} ${remaining === 1 ? "Kind" : "Kinder"} unterwegs`;
+        notify(remaining === 0 ? "Alle Kinder sind an Bord! ✳" : `${cyclist.name} ist eingestiegen! ✳`);
+      }
+    }
+    const speed = Math.round(Math.abs(car.velocity));
+    speedDisplay.textContent = speed;
+    bars.forEach((bar, i) => bar.classList.toggle("active", speed > i * 14 + 2));
+  }
+
+  function frame(time) {
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+    lastTime = time;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  const keyMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+  window.addEventListener("keydown", event => {
+    const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
+    if (key) {
+      event.preventDefault();
+      keys[key] = true;
+    }
+  });
+  window.addEventListener("keyup", event => {
+    const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
+    if (key) {
+      event.preventDefault();
+      keys[key] = false;
+    }
+  });
+  window.addEventListener("blur", () => Object.keys(keys).forEach(key => { keys[key] = false; }));
+  zoomIn.addEventListener("click", () => setZoom(zoomLevel + 1));
+  zoomOut.addEventListener("click", () => setZoom(zoomLevel - 1));
+  canvas.addEventListener("wheel", event => {
+    if (event.ctrlKey || event.deltaY === 0) return;
+    event.preventDefault();
+    setZoom(zoomLevel + (event.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
+  document.querySelectorAll(".menu-toggle").forEach(button => {
+    const content = document.getElementById(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+      const collapsed = !content.hidden;
+      content.hidden = collapsed;
+      button.parentElement.classList.toggle("is-collapsed", collapsed);
+      button.setAttribute("aria-expanded", String(!collapsed));
+      button.setAttribute("aria-label", `${button.dataset.menuName} ${collapsed ? "öffnen" : "schließen"}`);
+      button.textContent = collapsed ? `${button.dataset.menuName} öffnen` : "×";
+    });
+  });
+  document.querySelectorAll("[data-key]").forEach(button => {
+    const release = () => {
+      keys[button.dataset.key] = false;
+      button.classList.remove("pressed");
+    };
+    button.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      keys[button.dataset.key] = true;
+      button.classList.add("pressed");
+    });
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    Object.assign(car, start, { velocity: 0 });
+    Object.assign(camera, { x: start.x, y: start.y });
+    notify("Zurück am Startpunkt!");
+  });
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
