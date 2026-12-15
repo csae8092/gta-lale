@@ -42,7 +42,7 @@ Das Spiel besteht nur aus statischen Dateien und braucht keinen Build-Schritt un
 ```bash
 git clone https://github.com/csae8092/gta-lale.git
 cd gta-lale
-python3 -m http.server
+uv run python -m http.server
 ```
 
 Danach <http://localhost:8000> im Browser öffnen. Alternativ kannst du `index.html` direkt öffnen; das Kopieren von Koordinaten per Rechtsklick funktioniert aber nur über `http://localhost` oder HTTPS, weil die Zwischenablage-API einen sicheren Kontext verlangt.
@@ -53,9 +53,25 @@ Danach <http://localhost:8000> im Browser öffnen. Alternativ kannst du `index.h
 | --- | --- |
 | [index.html](index.html) | Seitenaufbau, Menüs, Schaltflächen und Touch-Steuerung |
 | [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Kinder, Zeichnen, Übersichtskarte, Ton, Eingaben |
-| [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen und Gebäude) als `MAP_DATA` |
+| [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
+| [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |
 | [style.css](style.css) | Gestaltung |
 | `.nojekyll` | Sorgt dafür, dass GitHub Pages die Dateien unverändert ausliefert |
+
+## Kartendaten neu erzeugen
+
+`map-data.js` wird mit [scripts/build_map_data.py](scripts/build_map_data.py) aus aktuellen OpenStreetMap-Daten gebaut. Das Projekt verwendet [uv](https://docs.astral.sh/uv/); das Skript selbst braucht nur die Python-Standardbibliothek:
+
+```bash
+uv run scripts/build_map_data.py                  # Download über die Overpass API
+uv run scripts/build_map_data.py --source osmapi  # Alternative, falls Overpass überlastet ist
+uv run scripts/build_map_data.py --save osm.json  # Rohdaten zusätzlich speichern
+uv run scripts/build_map_data.py --input osm.json # gespeicherte Rohdaten erneut verwenden
+```
+
+Das Skript übernimmt alle Wege, die mindestens einen Punkt im Spielbereich (16,105–16,140° O, 48,322–48,338° N) haben, und rechnet sie in Spielkoordinaten um (etwa 1 Einheit pro Meter, Ursprung in der Nordwestecke). Welche Straßen-, Flächen- und Gewässertypen übernommen werden, steht oben im Skript.
+
+Der Startpunkt (`start`, `cyclistNetworkStart`) und die Weltgröße (`world`) sind in [game.js](game.js) fest in diesen Koordinaten eingetragen. Wenn du den Kartenausschnitt oder die Projektion änderst, musst du sie dort anpassen. Nach einer Aktualisierung kurz prüfen, ob der Startpunkt noch an einer Straße liegt; sonst meldet das Spiel „Startpunkt ist nicht mit dem Straßennetz verbunden“.
 
 ## Veröffentlichung
 
