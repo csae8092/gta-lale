@@ -10,6 +10,7 @@
   const discoveryText = document.getElementById("discovery-text");
   const toast = document.getElementById("toast");
   const soundToggle = document.getElementById("sound-toggle");
+  const easyToggle = document.getElementById("easy-toggle");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
   const start = { x: 985.5, y: 1077.9, angle: -1.87 };
@@ -91,6 +92,17 @@
   let masterGain;
   let engineOscillator;
   let engineGain;
+  let easyMode = false;
+  try {
+    easyMode = localStorage.getItem("easyMode") === "1";
+  } catch (error) {
+    console.warn("Einstellung für den leichten Modus konnte nicht gelesen werden.", error);
+  }
+  // Easy driving: the car runs along the centre line of the street graph.
+  // `rail` holds the current edge (facing from -> to) and the distance from `from`.
+  const rail = { from: null, to: null, distance: 0, pendingTurn: null, lastJunction: null, lastSteering: 0 };
+  const junctionLookahead = 60;
+  const junctionGrace = 18;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -325,6 +337,197 @@
     return true;
   }
 
+  function makeDrivingGraph() {
+    const nodes = new Map();
+    const insideWorld = ([x, y]) => x >= 0 && x <= world.width && y >= 0 && y <= world.height;
+    const nodeFor = ([x, y]) => {
+      const key = `${x},${y}`;
+      if (!nodes.has(key)) nodes.set(key, { x, y, neighbors: [] });
+      return nodes.get(key);
+    };
+    for (const road of MAP_DATA.roads) {
+      for (let i = 1; i < road.p.length; i++) {
+        const a = road.p[i - 1];
+        const b = road.p[i];
+        if (!insideWorld(a) || !insideWorld(b) || (a[0] === b[0] && a[1] === b[1])) continue;
+        const from = nodeFor(a);
+        const to = nodeFor(b);
+        if (!from.neighbors.includes(to)) from.neighbors.push(to);
+        if (!to.neighbors.includes(from)) to.neighbors.push(from);
+      }
+    }
+    return [...nodes.values()];
+  }
+  const drivingGraph = makeDrivingGraph();
+
+  const angleBetween = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  const normalizeAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+  const edgeLength = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+  // Put the car on the nearest street centre line, facing roughly its current direction.
+  function snapToRail() {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const a of drivingGraph) {
+      for (const b of a.neighbors) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const lengthSquared = dx * dx + dy * dy;
+        const t = Math.max(0, Math.min(1, ((car.x - a.x) * dx + (car.y - a.y) * dy) / lengthSquared));
+        const distance = Math.hypot(car.x - a.x - t * dx, car.y - a.y - t * dy);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = { a, b, t };
+        }
+      }
+    }
+    if (!best) return;
+    const forward = Math.cos(angleBetween(best.a, best.b) - car.angle) >= 0;
+    rail.from = forward ? best.a : best.b;
+    rail.to = forward ? best.b : best.a;
+    rail.distance = edgeLength(best.a, best.b) * (forward ? best.t : 1 - best.t);
+    rail.pendingTurn = null;
+    rail.lastJunction = null;
+    placeOnRail();
+  }
+
+  function placeOnRail() {
+    const fraction = rail.distance / edgeLength(rail.from, rail.to);
+    car.x = rail.from.x + (rail.to.x - rail.from.x) * fraction;
+    car.y = rail.from.y + (rail.to.y - rail.from.y) * fraction;
+  }
+
+  // Next edge after arriving at `node` from `previous`. With a turn direction
+  // (-1 left, 1 right) the branch closest to a right angle on that side wins,
+  // otherwise the straightest continuation.
+  function chooseNext(previous, node, turn) {
+    const options = node.neighbors.filter(neighbor => neighbor !== previous);
+    if (!options.length) return null;
+    const heading = angleBetween(previous, node);
+    const deltas = options.map(option => ({ option, delta: normalizeAngle(angleBetween(node, option) - heading) }));
+    if (turn && options.length > 1) {
+      const turning = deltas.filter(({ delta }) => delta * turn > 0.35);
+      if (turning.length) {
+        return turning.reduce((best, item) =>
+          Math.abs(item.delta - turn * Math.PI / 2) < Math.abs(best.delta - turn * Math.PI / 2) ? item : best
+        ).option;
+      }
+    }
+    return deltas.reduce((best, item) => Math.abs(item.delta) < Math.abs(best.delta) ? item : best).option;
+  }
+
+  // First junction ahead along the straightest path, within `limit` units.
+  function junctionAhead(limit) {
+    let previous = rail.from;
+    let node = rail.to;
+    let travelled = edgeLength(rail.from, rail.to) - rail.distance;
+    while (travelled <= limit) {
+      if (node.neighbors.length > 2) return node;
+      const next = chooseNext(previous, node, 0);
+      if (!next) return null;
+      travelled += edgeLength(node, next);
+      previous = node;
+      node = next;
+    }
+    return null;
+  }
+
+  function railForward(amount) {
+    while (amount > 0) {
+      const length = edgeLength(rail.from, rail.to);
+      const remaining = length - rail.distance;
+      if (amount < remaining) {
+        rail.distance += amount;
+        return true;
+      }
+      amount -= remaining;
+      const node = rail.to;
+      const turn = rail.pendingTurn && rail.pendingTurn.node === node ? rail.pendingTurn.direction : 0;
+      const next = chooseNext(rail.from, node, turn);
+      // At a T-junction without steering input the car waits for a decision.
+      if (!turn && node.neighbors.length > 2 && next &&
+          Math.abs(normalizeAngle(angleBetween(node, next) - angleBetween(rail.from, node))) > 0.6) {
+        rail.distance = length;
+        return false;
+      }
+      if (node.neighbors.length > 2) {
+        rail.pendingTurn = null;
+        rail.lastJunction = { node, previous: rail.from };
+      }
+      if (!next) {
+        rail.distance = length;
+        return false;
+      }
+      rail.from = node;
+      rail.to = next;
+      rail.distance = 0;
+    }
+    return true;
+  }
+
+  function reverseRail() {
+    const length = edgeLength(rail.from, rail.to);
+    [rail.from, rail.to] = [rail.to, rail.from];
+    rail.distance = length - rail.distance;
+  }
+
+  function moveOnRail(amount) {
+    if (amount >= 0) return railForward(amount);
+    // Reversing: travel the edge backwards, then face the original way again.
+    const pending = rail.pendingTurn;
+    rail.pendingTurn = null;
+    reverseRail();
+    const moved = railForward(-amount);
+    reverseRail();
+    rail.pendingTurn = pending;
+    rail.lastJunction = null;
+    return moved;
+  }
+
+  function steerOnRail(steering) {
+    const pressed = steering && steering !== rail.lastSteering;
+    rail.lastSteering = steering;
+    if (!steering) return;
+    const ahead = car.velocity >= -0.2 ? junctionAhead(junctionLookahead) : null;
+    if (ahead) {
+      rail.pendingTurn = { node: ahead, direction: steering };
+      return;
+    }
+    if (!pressed) return;
+    // Steering just after a junction still takes the turn there.
+    const last = rail.lastJunction;
+    if (last && rail.from === last.node && rail.distance < junctionGrace) {
+      const next = chooseNext(last.previous, last.node, steering);
+      if (next && next !== rail.to) {
+        rail.to = next;
+        rail.distance = Math.min(rail.distance, edgeLength(rail.from, next));
+        rail.lastJunction = null;
+        return;
+      }
+    }
+    // Standing still away from junctions: turn around.
+    if (Math.abs(car.velocity) < 2) {
+      reverseRail();
+      rail.pendingTurn = null;
+      rail.lastJunction = null;
+    }
+  }
+
+  function updateEasyDriving(dt) {
+    if (!rail.from) snapToRail();
+    const steering = Number(keys.right) - Number(keys.left);
+    if (keys.up) car.velocity += 85 * dt;
+    if (keys.down) car.velocity -= 100 * dt;
+    if (!keys.up && !keys.down) car.velocity *= Math.exp(-1.5 * dt);
+    car.velocity = Math.max(-25, Math.min(55, car.velocity));
+    if (Math.abs(car.velocity) < 0.2 && !keys.up && !keys.down) car.velocity = 0;
+    steerOnRail(steering);
+    if (!moveOnRail(car.velocity * dt)) car.velocity = 0;
+    placeOnRail();
+    const target = angleBetween(rail.from, rail.to);
+    car.angle += normalizeAngle(target - car.angle) * (1 - Math.exp(-12 * dt));
+  }
+
   function drawRoads() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
@@ -435,6 +638,19 @@
     ctx.fill();
     ctx.fillStyle = "#b9dcd2";
     ctx.fillRect(-7, 12, 14, 3);
+    if (easyMode && rail.pendingTurn && Math.floor(performance.now() / 300) % 2 === 0) {
+      // Blinker shows the turn the car will take at the next junction.
+      const side = rail.pendingTurn.direction;
+      ctx.fillStyle = "#ffb52e";
+      ctx.strokeStyle = "#304e61";
+      ctx.lineWidth = 1.5;
+      for (const y of [-16, 15]) {
+        ctx.beginPath();
+        ctx.arc(side * 12, y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -672,10 +888,7 @@
     });
   }
 
-  function update(dt) {
-    for (const cyclist of cyclists) {
-      if (!cyclist.collected) advanceCyclist(cyclist, dt);
-    }
+  function updateFreeDriving(dt) {
     const steering = Number(keys.right) - Number(keys.left);
     if (keys.up && (!steering || car.velocity < 30)) car.velocity += 85 * dt;
     if (keys.down) car.velocity -= 100 * dt;
@@ -694,6 +907,14 @@
         break;
       }
     }
+  }
+
+  function update(dt) {
+    for (const cyclist of cyclists) {
+      if (!cyclist.collected) advanceCyclist(cyclist, dt);
+    }
+    if (easyMode) updateEasyDriving(dt);
+    else updateFreeDriving(dt);
     const follow = 1 - Math.exp(-5 * dt);
     camera.x += (car.x - camera.x) * follow;
     camera.y += (car.y - camera.y) * follow;
@@ -754,6 +975,23 @@
       masterGain.gain.setTargetAtTime(soundEnabled ? 1 : 0, audioContext.currentTime, 0.04);
     }
   });
+  function updateEasyToggle() {
+    const text = easyMode ? "Leichtes Fahren ausschalten" : "Leichtes Fahren einschalten";
+    easyToggle.setAttribute("aria-pressed", String(easyMode));
+    easyToggle.setAttribute("aria-label", text);
+    easyToggle.setAttribute("title", text);
+  }
+  easyToggle.addEventListener("click", () => {
+    easyMode = !easyMode;
+    try {
+      localStorage.setItem("easyMode", easyMode ? "1" : "0");
+    } catch (error) {
+      console.warn("Einstellung für den leichten Modus konnte nicht gespeichert werden.", error);
+    }
+    updateEasyToggle();
+    rail.from = null;
+    notify(easyMode ? "Leichtes Fahren: Lenke vor einer Kreuzung, um abzubiegen!" : "Freies Fahren: Du lenkst selbst!");
+  });
   zoomIn.addEventListener("click", () => setZoom(zoomLevel + 1));
   zoomOut.addEventListener("click", () => setZoom(zoomLevel - 1));
   canvas.addEventListener("contextmenu", event => {
@@ -810,9 +1048,11 @@
   document.getElementById("reset").addEventListener("click", () => {
     Object.assign(car, start, { velocity: 0 });
     Object.assign(camera, { x: start.x, y: start.y });
+    rail.from = null;
     notify("Zurück am Startpunkt!");
   });
   window.addEventListener("resize", resize);
+  updateEasyToggle();
   resize();
   requestAnimationFrame(frame);
 })();

@@ -8,6 +8,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du H
 
 - Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten, weit vom Auto und voneinander entfernt, und fahren auf verbundenen Straßen durch Langenlebarn.
 - Folge dem Pfeil und fahre in ihre Nähe, um sie abzuholen.
+- **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Lenken im Stand dreht das Auto um. Die Einstellung bleibt im Browser gespeichert.
 - Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen.
 
 ## Steuerung
@@ -19,6 +20,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du H
 | Hineinzoomen | 1 oder Mausrad | + |
 | Herauszoomen | 2 oder Mausrad | − |
 | Zurück zum Startpunkt | – | ↻ (abgeholte Kinder bleiben erhalten) |
+| Leichtes Fahren ein/aus | – | Leicht |
 | Ton ein/aus | – | 🔊 |
 | XY-Koordinaten kopieren | Rechtsklick auf die Karte | – |
 
