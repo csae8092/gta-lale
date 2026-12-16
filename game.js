@@ -87,6 +87,7 @@
   let zoomLevel = 0;
   let lastTime = 0;
   let toastTimer;
+  let roundStart = null;
   let soundEnabled = true;
   let audioContext;
   let masterGain;
@@ -816,11 +817,28 @@
     drawMinimap();
   }
 
-  function notify(message) {
+  function notify(message, duration = 2800) {
     toast.textContent = message;
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+  }
+
+  function startRoundTimer() {
+    if (roundStart === null) roundStart = performance.now();
+  }
+
+  function resetCar() {
+    Object.assign(car, start, { velocity: 0 });
+    Object.assign(camera, { x: start.x, y: start.y });
+    rail.from = null;
+  }
+
+  function completeRound() {
+    const seconds = roundStart === null ? 0 : (performance.now() - roundStart) / 1000;
+    roundStart = null;
+    resetCar();
+    notify(`Alle Kinder eingesammelt in ${seconds.toFixed(1).replace(".", ",")} Sekunden! Zurück am Startpunkt.`, 6000);
   }
 
   function updateSoundToggle() {
@@ -913,6 +931,7 @@
     for (const cyclist of cyclists) {
       if (!cyclist.collected) advanceCyclist(cyclist, dt);
     }
+    if (keys.up || keys.down || keys.left || keys.right) startRoundTimer();
     if (easyMode) updateEasyDriving(dt);
     else updateFreeDriving(dt);
     const follow = 1 - Math.exp(-5 * dt);
@@ -927,7 +946,8 @@
         countDisplay.textContent = found;
         const remaining = cyclists.length - found;
         discoveryText.textContent = remaining === 0 ? "Alle Kinder sind an Bord!" : `Noch ${remaining} ${remaining === 1 ? "Kind" : "Kinder"} unterwegs`;
-        notify(remaining === 0 ? "Alle Kinder sind an Bord! ✳" : `${cyclist.name} ist eingestiegen! ✳`);
+        if (remaining === 0) completeRound();
+        else notify(`${cyclist.name} ist eingestiegen! ✳`);
         playPickupSound();
       }
     }
@@ -1046,9 +1066,7 @@
     button.addEventListener("lostpointercapture", release);
   });
   document.getElementById("reset").addEventListener("click", () => {
-    Object.assign(car, start, { velocity: 0 });
-    Object.assign(camera, { x: start.x, y: start.y });
-    rail.from = null;
+    resetCar();
     notify("Zurück am Startpunkt!");
   });
   window.addEventListener("resize", resize);
