@@ -45,7 +45,7 @@
           <div id="intro-content" hidden>
             <div class="card-eyebrow"><span>✳</span> JIPPIE, LOS GEHT'S!</div>
             <h1>Hallo, <span id="intro-name">Lale</span>!<br><em>Auf geht's!</em></h1>
-            <p>Folge dem Pfeil zum Abholort und bring alle sicher ans Ziel. Hanna, Ronja und Anton radeln auch herum – nimm sie als Bonus mit!</p>
+            <p>Fahr herum, bis dein Handy klingelt. Nimm den Anruf an, folge dem Pfeil zum Abholort und bring alle sicher ans Ziel. Hanna, Ronja und Anton radeln auch herum – nimm sie als Bonus mit!</p>
             <div class="card-divider"></div>
             <div class="how-title">SO FÄHRST DU <span>↘</span></div>
             <div class="controls-row">
@@ -93,6 +93,37 @@
         </div>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+        <div id="phone" class="phone" data-state="idle" role="region" aria-label="Handy" aria-live="polite" hidden>
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div id="phone-ringing" class="phone-screen">
+            <div class="phone-status"><span class="phone-pulse" aria-hidden="true"></span> Anruf <span class="phone-stop" title="Beim Telefonieren steht das Auto" aria-label="Beim Telefonieren steht das Auto">🚗 ✋</span></div>
+            <div class="phone-contact">
+              <span id="phone-avatar" class="phone-avatar" aria-hidden="true">?</span>
+              <strong id="phone-caller">Unbekannte Nummer</strong>
+            </div>
+            <div class="phone-bubble">
+              <div id="phone-picture" class="phone-picture" aria-hidden="true">📞</div>
+              <b id="phone-title"></b>
+              <div class="phone-text"><strong id="phone-greeting"></strong> <span id="phone-text"></span></div>
+            </div>
+            <div class="phone-actions">
+              <button id="phone-decline" class="phone-decline" type="button"><span aria-hidden="true">✕</span>Ablehnen</button>
+              <button id="phone-other" class="phone-other" type="button"><span aria-hidden="true">🔀</span>Andere</button>
+              <button id="phone-accept" class="phone-accept" type="button"><span aria-hidden="true">📞</span>Abheben</button>
+            </div>
+          </div>
+          <div id="phone-message" class="phone-screen" hidden>
+            <div class="phone-status">Nachricht</div>
+            <div class="phone-contact"><span class="phone-avatar" aria-hidden="true">🎉</span><strong id="phone-message-from"></strong></div>
+            <div class="phone-bubble">
+              <div id="phone-message-picture" class="phone-picture" aria-hidden="true">🏆</div>
+              <b id="phone-message-title"></b>
+              <div class="phone-text"><span id="phone-message-text"></span> <em id="phone-message-time"></em></div>
+            </div>
+            <div class="phone-actions"><button id="phone-close" class="phone-accept" type="button"><span aria-hidden="true">👍</span>Super!</button></div>
+          </div>
+        </div>
+
         <div id="mission-dialog" class="mission-dialog" role="dialog" aria-modal="true" aria-labelledby="name-title">
           <div class="dialog-panel">
             <form id="name-form">
@@ -102,12 +133,6 @@
               <input id="player-name" name="player-name" type="text" maxlength="20" autocomplete="given-name" required placeholder="z. B. Hanna">
               <button class="dialog-button" type="submit">Weiter ↘</button>
             </form>
-            <div id="mission-brief" hidden>
-              <div class="card-eyebrow"><span>✳</span> <span id="brief-kicker">NEUE MISSION</span></div>
-              <h2 id="brief-title"></h2>
-              <p><strong id="brief-greeting"></strong> <span id="brief-text"></span></p>
-              <button id="brief-start" class="dialog-button" type="button">Los geht's!</button>
-            </div>
           </div>
         </div>
       </section>

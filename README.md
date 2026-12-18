@@ -7,8 +7,12 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 ## Spielidee
 
 - Zu Beginn gibst du deinen Namen ein (er wird im Browser gespeichert). Die Missionen sprechen dich damit an, z. B. „Hey Hanna! …“.
-- Danach startet eine zufällige Mission aus dem Ordner [missions/](missions/). Folge dem Pfeil zum Abholort (**ABHOLEN**), dann weiter zum **ZIEL**. Auf der Übersichtskarte zeigt ein Stern das aktuelle Ziel.
-- Ist die Mission geschafft, siehst du deine Zeit und kannst mit „Nächste Mission“ eine andere zufällige Mission starten.
+- Danach fährst du frei herum. Nach 5 bis 20 Sekunden klingelt dein Handy: Es erscheint groß links unten und zeigt, wer anruft, ein Bild und worum es geht (eine zufällige Mission aus dem Ordner [missions/](missions/)). Große Bild-Knöpfe helfen Kindern, die noch nicht so gut lesen. Solange das Handy klingelt oder eine Nachricht zeigt, bremst das Auto und lässt sich nicht steuern – nicht telefonieren und fahren!
+  - **Abheben** nimmt die Mission an.
+  - **Ablehnen** legt auf; nach weiteren 5 bis 20 Sekunden ruft jemand anderes an.
+  - **Andere Mission** zeigt sofort einen anderen Auftrag, das Handy klingelt weiter.
+- Nach dem Abheben folgst du dem Pfeil zum Abholort (**ABHOLEN**), dann weiter zum **ZIEL**. Auf der Übersichtskarte zeigt ein Stern das aktuelle Ziel.
+- Ist die Mission geschafft, bekommst du eine Nachricht mit deiner Zeit, und bald klingelt das Handy wieder.
 - Bonus: Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten und radeln durch Langenlebarn. Fahr in ihre Nähe, um sie mitzunehmen.
 - **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ein Tastendruck gilt für genau eine Abzweigung – auch wenn du die Taste festhältst, fährt das Auto danach geradeaus weiter. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Mit ↓ (oder S) wendet das Auto sofort (U-Turn) statt rückwärtszufahren; auch Lenken im Stand dreht es um. Die Einstellung bleibt im Browser gespeichert.
 - Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen.
@@ -21,7 +25,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 | Lenken | ← / → oder A / D | ← / → |
 | Hineinzoomen | 1 oder Mausrad | + |
 | Herauszoomen | 2 oder Mausrad | − |
-| Zurück zum Startpunkt der Mission | – | ↻ (Missionsfortschritt und abgeholte Kinder bleiben erhalten) |
+| Zurück zum Startpunkt | – | ↻ (Missionsfortschritt und abgeholte Kinder bleiben erhalten) |
 | Leichtes Fahren ein/aus | – | Leicht |
 | Lautstärke von Geräuschen und Musik | – | 🔊 |
 | XY-Koordinaten kopieren | Rechtsklick auf die Karte | – |
@@ -38,7 +42,7 @@ Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und 
 
 ### Ton
 
-Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
+Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Ein eingehender Anruf klingelt mit einem klassischen Handy-Trillern. Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
 
 ## Lokal starten
 
@@ -59,8 +63,9 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 ```json
 {
     "title": "Reinhard ist ins Wasser gefallen",
+    "caller": "Reinhards Angelkollege",
+    "picture": "🎣 💦 🥶",
     "description": "Reinhard war beim Fischen an der Donaulände und ist ins Wasser geplumpst! …",
-    "start": [982.3, 1062.6],
     "mission_location": [262.3, 681.9],
     "mission_end": [924.4, 539.9],
     "pickup_message": "Brrr! Reinhard tropft dir den ganzen Sitz voll. Ab nach Hause!",
@@ -71,13 +76,15 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 | Feld | Pflicht | Bedeutung |
 | --- | --- | --- |
 | `title` | ja | Überschrift der Mission |
-| `description` | ja | Auftrag, wird nach der Begrüßung angezeigt |
-| `start` | ja | Startpunkt des Autos (X, Y) |
+| `caller` | nein | Wer anruft, Standard: „Unbekannte Nummer“ |
+| `picture` | nein | Ein paar Emojis als Bild zur Mission, z. B. `"🎣 💦 🥶"` |
+| `description` | ja | Auftrag, steht im Handy nach der Begrüßung |
 | `mission_location` | ja | Abholort (X, Y) |
 | `mission_end` | ja | Ziel (X, Y) |
 | `greeting` | nein | Begrüßung, Standard: `Hey {name}!` |
 | `pickup_message` | nein | Meldung beim Abholen |
-| `success_message` | nein | Meldung, wenn die Mission geschafft ist |
+| `success_message` | nein | Nachricht aufs Handy, wenn die Mission geschafft ist |
+| `start` | nein | Wird nicht mehr verwendet: Missionen beginnen dort, wo du gerade fährst. |
 
 In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten bekommst du per Rechtsklick auf die Karte; das Spiel setzt die Punkte automatisch auf die nächstgelegene Straße. Ungültige Missionsdateien werden übersprungen und in der Browser-Konsole gemeldet.
 
