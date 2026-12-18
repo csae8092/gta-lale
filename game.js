@@ -95,8 +95,8 @@
     if (selected.length !== 3) throw new Error("Nicht genügend entfernte Startpunkte für die Kinder");
     return [
       { name: "Hanna", color: "#2ee44c", speed: 30 },
-      { name: "Ronja", color: "#1a13e2", speed: 5 },
-      { name: "Anton", color: "#e7ae4f", speed: 20 }
+      { name: "Ronja", color: "#e21396", speed: 5 },
+      { name: "Anton", color: "#5e4fe7", speed: 20 }
     ].map((child, i) => {
       const from = selected[i];
       const to = from.neighbors[Math.floor(Math.random() * from.neighbors.length)];
