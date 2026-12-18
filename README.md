@@ -1,13 +1,15 @@
 # Klein Lale
 
-Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du Hanna, Ronja und Anton einsammelst, die auf den Straßen des Ortes unterwegs sind.
+Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du Missionen erfüllst – Leute abholen und ans Ziel bringen. Nebenbei kannst du Hanna, Ronja und Anton einsammeln, die auf den Straßen des Ortes unterwegs sind.
 
 **Online spielen:** <https://csae8092.github.io/gta-lale/>
 
 ## Spielidee
 
-- Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten, weit vom Auto und voneinander entfernt, und fahren auf verbundenen Straßen durch Langenlebarn.
-- Folge dem Pfeil und fahre in ihre Nähe, um sie abzuholen.
+- Zu Beginn gibst du deinen Namen ein (er wird im Browser gespeichert). Die Missionen sprechen dich damit an, z. B. „Hey Hanna! …“.
+- Danach startet eine zufällige Mission aus dem Ordner [missions/](missions/). Folge dem Pfeil zum Abholort (**ABHOLEN**), dann weiter zum **ZIEL**. Auf der Übersichtskarte zeigt ein Stern das aktuelle Ziel.
+- Ist die Mission geschafft, siehst du deine Zeit und kannst mit „Nächste Mission“ eine andere zufällige Mission starten.
+- Bonus: Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten und radeln durch Langenlebarn. Fahr in ihre Nähe, um sie mitzunehmen.
 - **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Lenken im Stand dreht das Auto um. Die Einstellung bleibt im Browser gespeichert.
 - Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen.
 
@@ -19,23 +21,24 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du H
 | Lenken | ← / → oder A / D | ← / → |
 | Hineinzoomen | 1 oder Mausrad | + |
 | Herauszoomen | 2 oder Mausrad | − |
-| Zurück zum Startpunkt | – | ↻ (abgeholte Kinder bleiben erhalten) |
+| Zurück zum Startpunkt der Mission | – | ↻ (Missionsfortschritt und abgeholte Kinder bleiben erhalten) |
 | Leichtes Fahren ein/aus | – | Leicht |
 | Ton ein/aus | – | 🔊 |
 | XY-Koordinaten kopieren | Rechtsklick auf die Karte | – |
 
-Anleitung, Kinderübersicht und Übersichtskarte lassen sich mit × schließen und über ihre Schaltflächen wieder öffnen.
+Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und über ihre Schaltflächen wieder öffnen.
 
 ### Übersichtskarte
 
 - **Roter Pfeil:** dein Auto
+- **Stern:** Missionsziel (gelb: Abholort, grün: Ziel)
 - **Farbige Punkte:** Kinder, die noch unterwegs sind
 - **Grüner Rahmen:** aktueller Kartenausschnitt
 - Norden ist oben.
 
 ### Ton
 
-Beim Fahren hörst du den Motor, beim Abholen eines Kindes einen kurzen Klang. Die Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
+Beim Fahren hörst du den Motor, beim Abholen und beim Erfüllen einer Mission einen kurzen Klang. Die Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
 
 ## Lokal starten
 
@@ -47,14 +50,44 @@ cd gta-lale
 uv run python -m http.server
 ```
 
-Danach <http://localhost:8000> im Browser öffnen. Alternativ kannst du `index.html` direkt öffnen; das Kopieren von Koordinaten per Rechtsklick funktioniert aber nur über `http://localhost` oder HTTPS, weil die Zwischenablage-API einen sicheren Kontext verlangt.
+Danach <http://localhost:8000> im Browser öffnen. Das Spiel braucht einen Webserver, weil die Missionen per `fetch` aus [missions/](missions/) geladen werden; öffnest du `index.html` direkt als Datei, gibt es nur freie Fahrt ohne Missionen. Auch das Kopieren von Koordinaten per Rechtsklick funktioniert nur über `http://localhost` oder HTTPS.
+
+## Missionen
+
+Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spiel sie findet, muss der Dateiname in [missions/index.json](missions/index.json) eingetragen sein (statische Server wie GitHub Pages können keine Ordner auflisten).
+
+```json
+{
+    "title": "Reinhard ist ins Wasser gefallen",
+    "description": "Reinhard war beim Fischen an der Donaulände und ist ins Wasser geplumpst! …",
+    "start": [982.3, 1062.6],
+    "mission_location": [262.3, 681.9],
+    "mission_end": [924.4, 539.9],
+    "pickup_message": "Brrr! Reinhard tropft dir den ganzen Sitz voll. Ab nach Hause!",
+    "success_message": "Super, {name}! Reinhard sitzt schon in der warmen Badewanne."
+}
+```
+
+| Feld | Pflicht | Bedeutung |
+| --- | --- | --- |
+| `title` | ja | Überschrift der Mission |
+| `description` | ja | Auftrag, wird nach der Begrüßung angezeigt |
+| `start` | ja | Startpunkt des Autos (X, Y) |
+| `mission_location` | ja | Abholort (X, Y) |
+| `mission_end` | ja | Ziel (X, Y) |
+| `greeting` | nein | Begrüßung, Standard: `Hey {name}!` |
+| `pickup_message` | nein | Meldung beim Abholen |
+| `success_message` | nein | Meldung, wenn die Mission geschafft ist |
+
+In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten bekommst du per Rechtsklick auf die Karte; das Spiel setzt die Punkte automatisch auf die nächstgelegene Straße. Ungültige Missionsdateien werden übersprungen und in der Browser-Konsole gemeldet.
 
 ## Projektstruktur
 
 | Datei | Inhalt |
 | --- | --- |
 | [index.html](index.html) | Seitenaufbau, Menüs, Schaltflächen und Touch-Steuerung |
-| [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Kinder, Zeichnen, Übersichtskarte, Ton, Eingaben |
+| [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Missionen, Kinder, Zeichnen, Übersichtskarte, Ton, Eingaben |
+| [missions/](missions/) | Missionen als JSON, aufgelistet in `missions/index.json` |
 | [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
 | [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |
 | [style.css](style.css) | Gestaltung |

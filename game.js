@@ -6,8 +6,18 @@
   const minimap = document.getElementById("minimap");
   const minimapCtx = minimap.getContext("2d");
   const speedDisplay = document.getElementById("speed");
-  const countDisplay = document.getElementById("count");
-  const discoveryText = document.getElementById("discovery-text");
+  const missionTitle = document.getElementById("mission-title");
+  const missionStep = document.getElementById("mission-step");
+  const missionProgress = document.getElementById("mission-progress");
+  const dialog = document.getElementById("mission-dialog");
+  const nameForm = document.getElementById("name-form");
+  const nameInput = document.getElementById("player-name");
+  const missionBrief = document.getElementById("mission-brief");
+  const briefKicker = document.getElementById("brief-kicker");
+  const briefTitle = document.getElementById("brief-title");
+  const briefGreeting = document.getElementById("brief-greeting");
+  const briefText = document.getElementById("brief-text");
+  const briefStart = document.getElementById("brief-start");
   const toast = document.getElementById("toast");
   const soundToggle = document.getElementById("sound-toggle");
   const easyToggle = document.getElementById("easy-toggle");
@@ -16,6 +26,8 @@
   const start = { x: 985.5, y: 1077.9, angle: -1.87 };
   // The starting access road meets the cyclists' network at this junction.
   const cyclistNetworkStart = { x: 973, y: 1036.2 };
+  // Where the car (re)starts: the default start until a mission sets its own.
+  const spawn = { ...start };
   const car = { ...start, velocity: 0 };
   const camera = { x: car.x, y: car.y };
   const world = { width: 2590, height: 1776 };
@@ -88,6 +100,14 @@
   let lastTime = 0;
   let toastTimer;
   let roundStart = null;
+  let playerName = "";
+  let missions = [];
+  let mission = null;
+  // null (briefing or no mission), "pickup", "deliver" or "done"
+  let missionPhase = null;
+  // What the dialog button does next: "start" the briefed mission or brief the "next" one.
+  let briefAction = "start";
+  const arrivalRadius = 25;
   let soundEnabled = true;
   let audioContext;
   let masterGain;
@@ -727,12 +747,49 @@
     ctx.restore();
   }
 
+  function missionTarget() {
+    if (missionPhase === "pickup") return mission.pickup;
+    if (missionPhase === "deliver") return mission.end;
+    return null;
+  }
+
+  function drawMissionMarker() {
+    const target = missionTarget();
+    if (!target) return;
+    const pulse = (performance.now() / 1200) % 1;
+    const color = missionPhase === "pickup" ? "#e4775d" : "#4f9d6b";
+    ctx.save();
+    ctx.translate(target.x, target.y);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 1 - pulse;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, arrivalRadius * (0.4 + pulse * 0.6), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#fcf9eb";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    const text = missionPhase === "pickup" ? "ABHOLEN" : "ZIEL";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.font = `900 ${12 / scale}px 'Nunito', 'DM Sans', sans-serif`;
+    ctx.lineWidth = 3 / scale;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fcf9eb";
+    ctx.strokeText(text, 0, -8);
+    ctx.fillStyle = "#294c62";
+    ctx.fillText(text, 0, -8);
+    ctx.restore();
+  }
+
   function drawWaypoint() {
-    const remaining = cyclists.filter(cyclist => !cyclist.collected).map(cyclistPosition);
-    if (!remaining.length) return;
-    const nearest = remaining.reduce((best, position) =>
-      Math.hypot(position.x - car.x, position.y - car.y) < Math.hypot(best.x - car.x, best.y - car.y) ? position : best
-    );
+    const nearest = missionTarget();
+    if (!nearest) return;
     const distance = Math.hypot(nearest.x - car.x, nearest.y - car.y);
     if (distance < 70) return;
     const angle = Math.atan2(nearest.y - car.y, nearest.x - car.x);
@@ -780,6 +837,24 @@
       minimapCtx.fill();
       minimapCtx.stroke();
     }
+    const target = missionTarget();
+    if (target) {
+      minimapCtx.save();
+      minimapCtx.translate(target.x * sx, target.y * sy);
+      minimapCtx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const radius = i % 2 ? 3.5 : 8;
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        minimapCtx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }
+      minimapCtx.closePath();
+      minimapCtx.fillStyle = missionPhase === "pickup" ? "#ffd45e" : "#6cbd8d";
+      minimapCtx.strokeStyle = "#344d3e";
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.fill();
+      minimapCtx.stroke();
+      minimapCtx.restore();
+    }
     minimapCtx.save();
     minimapCtx.translate(car.x * sx, car.y * sy);
     minimapCtx.rotate(car.angle);
@@ -810,6 +885,7 @@
     label("KIRCHENGASSE", 854, 901, 1.34);
     label("DONAULÄNDE", 1120, 529, -0.02);
     label("BAHNWEG", 1075, 1196, -0.08);
+    drawMissionMarker();
     cyclists.filter(cyclist => !cyclist.collected).forEach(drawCyclist);
     drawCar();
     drawWaypoint();
@@ -829,17 +905,191 @@
   }
 
   function resetCar() {
-    Object.assign(car, start, { velocity: 0 });
-    Object.assign(camera, { x: start.x, y: start.y });
+    Object.assign(car, spawn, { velocity: 0 });
+    Object.assign(camera, { x: spawn.x, y: spawn.y });
     rail.from = null;
   }
 
-  function completeRound() {
+  // ----- Missions -----
+
+  const fillName = text => text.replaceAll("{name}", playerName);
+
+  // Nearest point on a street centre line, facing along the street towards `toward`.
+  function roadPoint([x, y], toward) {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const a of drivingGraph) {
+      for (const b of a.neighbors) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
+        const distance = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = { x: a.x + t * dx, y: a.y + t * dy, angle: Math.atan2(dy, dx) };
+        }
+      }
+    }
+    if (toward && Math.cos(Math.atan2(toward[1] - best.y, toward[0] - best.x) - best.angle) < 0) best.angle += Math.PI;
+    return best;
+  }
+
+  function validMission(data) {
+    const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) &&
+      value[0] >= 0 && value[0] <= world.width && value[1] >= 0 && value[1] <= world.height;
+    const optionalText = value => value === undefined || typeof value === "string";
+    return data && typeof data.title === "string" && typeof data.description === "string" &&
+      point(data.start) && point(data.mission_location) && point(data.mission_end) &&
+      optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
+  }
+
+  async function loadMissions() {
+    const base = new URL("missions/", document.baseURI);
+    const response = await fetch(new URL("index.json", base));
+    if (!response.ok) throw new Error(`missions/index.json: HTTP ${response.status}`);
+    const files = await response.json();
+    const loaded = await Promise.all(files.map(async file => {
+      try {
+        const missionResponse = await fetch(new URL(file, base));
+        if (!missionResponse.ok) throw new Error(`HTTP ${missionResponse.status}`);
+        const data = await missionResponse.json();
+        if (!validMission(data)) throw new Error("ungültiger Aufbau");
+        return { ...data, file };
+      } catch (error) {
+        console.error(`Mission ${file} konnte nicht geladen werden:`, error);
+        return null;
+      }
+    }));
+    return loaded.filter(Boolean);
+  }
+  const missionsReady = loadMissions().then(
+    loaded => { missions = loaded; },
+    error => { console.error("Missionen konnten nicht geladen werden.", error); }
+  );
+
+  function updateMissionCard() {
+    if (!mission) {
+      missionTitle.textContent = "Freie Fahrt";
+      missionStep.textContent = "Fahr herum und sammle die Kinder ein.";
+      missionProgress.textContent = "0";
+      return;
+    }
+    missionTitle.textContent = mission.title;
+    const steps = {
+      pickup: ["Folge dem Pfeil zum Abholort.", 0],
+      deliver: ["Jetzt ab zum Ziel!", 1],
+      done: ["Mission geschafft!", 2]
+    };
+    const [text, progress] = steps[missionPhase] || ["Lies deinen Auftrag!", 0];
+    missionStep.textContent = text;
+    missionProgress.textContent = String(progress);
+  }
+
+  function showDialog(content) {
+    nameForm.hidden = content !== nameForm;
+    missionBrief.hidden = content !== missionBrief;
+    dialog.setAttribute("aria-labelledby", content === nameForm ? "name-title" : "brief-title");
+    dialog.hidden = false;
+    Object.keys(keys).forEach(key => { keys[key] = false; });
+    (content === nameForm ? nameInput : briefStart).focus();
+  }
+
+  function chooseMission() {
+    const choices = missions.length > 1 ? missions.filter(item => item !== mission?.data) : missions;
+    const data = choices[Math.floor(Math.random() * choices.length)];
+    if (!data) {
+      mission = null;
+      return;
+    }
+    mission = {
+      data,
+      title: data.title,
+      pickup: roadPoint(data.mission_location),
+      end: roadPoint(data.mission_end)
+    };
+    const startPoint = roadPoint(data.start, data.mission_location);
+    Object.assign(spawn, startPoint);
+  }
+
+  function briefMission() {
+    missionPhase = null;
+    chooseMission();
+    resetCar();
+    roundStart = null;
+    if (mission) {
+      briefKicker.textContent = "NEUE MISSION";
+      briefTitle.textContent = mission.title;
+      briefGreeting.textContent = fillName(mission.data.greeting ?? "Hey {name}!");
+      briefText.textContent = fillName(mission.data.description);
+    } else {
+      briefKicker.textContent = "FREIE FAHRT";
+      briefTitle.textContent = "Keine Mission gefunden";
+      briefGreeting.textContent = `Hey ${playerName}!`;
+      briefText.textContent = "Die Missionen konnten nicht geladen werden. Starte das Spiel über einen Webserver (siehe README). Du kannst trotzdem herumfahren und die Kinder einsammeln.";
+    }
+    briefStart.textContent = "Los geht's!";
+    briefAction = "start";
+    updateMissionCard();
+    showDialog(missionBrief);
+  }
+
+  function completeMission() {
     const seconds = roundStart === null ? 0 : (performance.now() - roundStart) / 1000;
     roundStart = null;
-    resetCar();
-    notify(`Alle Kinder eingesammelt in ${seconds.toFixed(1).replace(".", ",")} Sekunden! Zurück am Startpunkt.`, 6000);
+    missionPhase = "done";
+    car.velocity = 0;
+    updateMissionCard();
+    playPickupSound();
+    briefKicker.textContent = "MISSION GESCHAFFT";
+    briefTitle.textContent = `Bravo, ${playerName}!`;
+    briefGreeting.textContent = fillName(mission.data.success_message ?? "Mission erfüllt!");
+    briefText.textContent = `Du hast ${seconds.toFixed(1).replace(".", ",")} Sekunden gebraucht.`;
+    briefStart.textContent = "Nächste Mission ↘";
+    briefAction = "next";
+    showDialog(missionBrief);
   }
+
+  function updateMission() {
+    const target = missionTarget();
+    if (!target || Math.hypot(car.x - target.x, car.y - target.y) >= arrivalRadius) return;
+    if (missionPhase === "pickup") {
+      missionPhase = "deliver";
+      updateMissionCard();
+      playPickupSound();
+      notify(fillName(mission.data.pickup_message ?? "Eingestiegen! Jetzt ab zum Ziel."), 4500);
+    } else {
+      completeMission();
+    }
+  }
+
+  nameForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) return;
+    playerName = name;
+    document.getElementById("intro-name").textContent = name;
+    try {
+      localStorage.setItem("playerName", name);
+    } catch (error) {
+      console.warn("Name konnte nicht gespeichert werden.", error);
+    }
+    const button = nameForm.querySelector("button");
+    button.disabled = true;
+    await missionsReady;
+    button.disabled = false;
+    briefMission();
+  });
+
+  briefStart.addEventListener("click", () => {
+    startAudio();
+    if (briefAction === "next") {
+      briefMission();
+      return;
+    }
+    dialog.hidden = true;
+    missionPhase = mission ? "pickup" : null;
+    updateMissionCard();
+  });
 
   function updateSoundToggle() {
     soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
@@ -931,8 +1181,9 @@
     for (const cyclist of cyclists) {
       if (!cyclist.collected) advanceCyclist(cyclist, dt);
     }
-    if (keys.up || keys.down || keys.left || keys.right) startRoundTimer();
-    if (easyMode) updateEasyDriving(dt);
+    if ((missionPhase === "pickup" || missionPhase === "deliver") && (keys.up || keys.down || keys.left || keys.right)) startRoundTimer();
+    if (!dialog.hidden) car.velocity = 0;
+    else if (easyMode) updateEasyDriving(dt);
     else updateFreeDriving(dt);
     const follow = 1 - Math.exp(-5 * dt);
     camera.x += (car.x - camera.x) * follow;
@@ -940,17 +1191,16 @@
     for (const cyclist of cyclists) {
       if (cyclist.collected) continue;
       const position = cyclistPosition(cyclist);
-      if (Math.hypot(car.x - position.x, car.y - position.y) < 25) {
+      if (Math.hypot(car.x - position.x, car.y - position.y) < arrivalRadius) {
         cyclist.collected = true;
         const found = cyclists.filter(item => item.collected).length;
-        countDisplay.textContent = found;
-        const remaining = cyclists.length - found;
-        discoveryText.textContent = remaining === 0 ? "Alle Kinder sind an Bord!" : `Noch ${remaining} ${remaining === 1 ? "Kind" : "Kinder"} unterwegs`;
-        if (remaining === 0) completeRound();
-        else notify(`${cyclist.name} ist eingestiegen! ✳`);
+        notify(found === cyclists.length
+          ? `${cyclist.name} ist eingestiegen! Bonus: alle ${found} Kinder an Bord! ✳`
+          : `${cyclist.name} ist eingestiegen! Bonus: ${found} / ${cyclists.length} ✳`);
         playPickupSound();
       }
     }
+    updateMission();
     const speed = Math.round(Math.abs(car.velocity));
     speedDisplay.textContent = speed;
     bars.forEach((bar, i) => bar.classList.toggle("active", speed > i * 14 + 2));
@@ -967,6 +1217,7 @@
 
   const keyMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
   window.addEventListener("keydown", event => {
+    if (!dialog.hidden) return;
     if (event.key === "1" || event.key === "2") {
       event.preventDefault();
       if (!event.repeat) setZoom(zoomLevel + (event.key === "1" ? 1 : -1));
@@ -1071,6 +1322,12 @@
   });
   window.addEventListener("resize", resize);
   updateEasyToggle();
+  try {
+    nameInput.value = localStorage.getItem("playerName") || "";
+  } catch (error) {
+    console.warn("Gespeicherter Name konnte nicht gelesen werden.", error);
+  }
+  showDialog(nameForm);
   resize();
   requestAnimationFrame(frame);
 })();
