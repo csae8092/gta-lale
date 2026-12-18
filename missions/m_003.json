@@ -1,11 +1,11 @@
 {
     "title": "Oma im Regen",
-    "caller": "Opa",
+    "caller": "opa",
+    "person": "oma",
     "picture": "🌧️ 👵 ☕",
     "description": "Oma war am Friedhof Blumen gießen und hat ihren Schirm vergessen. Jetzt fängt es zu regnen an! Hol sie ab und bring sie zu ihrer Freundin in die Bahnstraße auf einen Kaffee.",
-    "start": [982.3, 1062.6],
-    "mission_location": [874.4, 1118.5],
-    "mission_end": [1230.2, 922.0],
+    "mission_location": "friedhof",
+    "mission_end": "haus_bahnstrasse",
     "pickup_message": "Oma ist eingestiegen: „Danke, {name}, du bist ein Schatz!“",
     "success_message": "Geschafft, {name}! Oma ist trocken angekommen, und für dich gibt es ein Stück Kuchen."
 }

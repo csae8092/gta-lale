@@ -1,10 +1,11 @@
 {
     "title": "Hanna hat sich wehgetan",
-    "caller": "Lehrerin Lisa",
+    "caller": "lisa",
+    "person": "hanna",
     "picture": "👧 🏥 🏫",
     "description": "Hanna ist in der Schule hingefallen und das Knie tut weh. Hol Hanna vorsichtig ab und bring Hanna zum Doktor.",
-    "mission_location": [795.5, 596.1],
-    "mission_end": [1103.9, 619.4],
+    "mission_location": "schule",
+    "mission_end": "doktor",
     "pickup_message": "Aua! Fahr bitte vorsichtig zum Doktor.",
     "success_message": "Danke, {name}! Hanna hat ein Pflaster bekommen und lacht wieder."
 }

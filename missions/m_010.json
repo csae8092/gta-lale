@@ -1,10 +1,11 @@
 {
     "title": "Opa braucht Hilfe",
     "caller": "Polizei",
+    "person": "opa",
     "picture": "🏟️ ⛈️ 👴",
     "description": "Opa ist beim Sportplatz, es fängt an zu gewittern. Oma will das Opa sofort heimkommt. Hanna hol ihn ab. Es ist zu weit für ihn mit dem Rad",
-    "mission_location": [1218, 467.1],
-    "mission_end": [19.5, 1601.3],
+    "mission_location": "sportplatz",
+    "mission_end": "omas_garten",
     "pickup_message": "Bring mich schnell zur Oma",
     "success_message": "Danke, {name}! Gott sei Dank ist der Opi wieder bei mir!"
 }

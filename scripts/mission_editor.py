@@ -20,12 +20,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MISSIONS = ROOT / "missions"
 INDEX = MISSIONS / "index.json"
+DATA = ROOT / "data"
 FILE_PATTERN = re.compile(r"m_\d{3}\.json")
 WORLD = (2590, 1776)
 REQUIRED_TEXT = ("title", "description")
 OPTIONAL_TEXT = ("caller", "picture", "greeting", "pickup_message", "success_message")
 POINTS = ("mission_location", "mission_end")
 lock = threading.Lock()
+
+
+def read_ids(file: str) -> set[str]:
+    """Ids of the people or places in data/<file>; empty if the file is missing."""
+    try:
+        items = json.loads((DATA / file).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    return {item["id"] for item in items if isinstance(item, dict) and isinstance(item.get("id"), str)}
 
 
 def read_index() -> list[str]:
@@ -49,8 +59,15 @@ def validate(data) -> str | None:
     for key in OPTIONAL_TEXT:
         if key in data and not isinstance(data[key], str):
             return f"„{key}“ muss Text sein"
-    for key in POINTS + (("start",) if "start" in data else ()):
+    if "person" in data and (not isinstance(data["person"], str) or data["person"] not in read_ids("persons.json")):
+        return "„person“ muss eine bekannte Person sein"
+    places = read_ids("places.json")
+    for key in POINTS:
         point = data.get(key)
+        if isinstance(point, str):
+            if point not in places:
+                return f"„{key}“: unbekannter Ort „{point}“"
+            continue
         if not (
             isinstance(point, list)
             and len(point) == 2
@@ -64,7 +81,7 @@ def validate(data) -> str | None:
 
 def clean(data: dict) -> dict:
     """Keep known keys in a stable order, like the hand-written files."""
-    order = ("title", "caller", "picture", "description", "start", *POINTS, "greeting", "pickup_message", "success_message")
+    order = ("title", "caller", "person", "picture", "description", *POINTS, "greeting", "pickup_message", "success_message")
     return {key: data[key] for key in order if key in data and data[key] != ""}
 
 
