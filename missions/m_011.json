@@ -1,0 +1,11 @@
+{
+    "title": "Opa kommt mit dem Zug",
+    "caller": "mama",
+    "person": "opa",
+    "picture": "🚆 👴 🧳",
+    "description": "Opa kommt mit dem Zug und wartet am Bahnhof. Hol Opa ab und bring Opa zur Oma.",
+    "mission_location": "bahnhof",
+    "mission_end": "omas_haus",
+    "pickup_message": "Hallo! Schön, dass du mich abholst! Los geht's zur Oma.",
+    "success_message": "Danke fürs Fahren, {name}!"
+}
