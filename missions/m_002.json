@@ -1,0 +1,9 @@
+{
+    "title": "Reinhard ist ins Wasser gefallen",
+    "description": "Reinhard war beim Fischen an der Donaulände und ist ins Wasser geplumpst! Er ist pitschnass und friert. Hol ihn schnell ab und bring ihn nach Hause, bevor er sich verkühlt.",
+    "start": [982.3, 1062.6],
+    "mission_location": [262.3, 681.9],
+    "mission_end": [924.4, 539.9],
+    "pickup_message": "Brrr! Reinhard tropft dir den ganzen Sitz voll. Ab nach Hause!",
+    "success_message": "Super, {name}! Reinhard sitzt schon in der warmen Badewanne. Der Fisch ist ihm aber entwischt."
+}

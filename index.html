@@ -26,7 +26,7 @@
     <main class="game-shell">
       <div class="game-topline"><span>DEIN ABENTEUER <span class="asterisk">✳</span> LANGENLEBARN</span><span>HUP, HUP! &nbsp; ♥</span></div>
       <section class="game-frame" aria-label="Langenlebarn-Fahrspiel">
-        <canvas id="game" aria-label="Illustrierte Karte von Langenlebarn. Fahre mit den Pfeiltasten oder W, A, S und D zu Hanna, Ronja und Anton, um sie abzuholen. Mit 1 zoomst du hinein und mit 2 heraus. Rechtsklick kopiert die XY-Koordinaten unter dem Mauszeiger."></canvas>
+        <canvas id="game" aria-label="Illustrierte Karte von Langenlebarn. Fahre mit den Pfeiltasten oder W, A, S und D und erfülle deine Mission. Der Pfeil zeigt dir den Weg. Mit 1 zoomst du hinein und mit 2 heraus. Rechtsklick kopiert die XY-Koordinaten unter dem Mauszeiger."></canvas>
         <div class="map-grain"></div>
         <div class="map-label map-label-top"><span class="live-dot"></span> HALLO, LANGENLEBARN!</div>
         <button id="reset" class="reset-button" type="button" aria-label="Zurück zum Startpunkt" title="Zurück zum Start">↻</button>
@@ -37,8 +37,8 @@
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="intro-content" aria-label="Anleitung öffnen" data-menu-name="Anleitung">Anleitung öffnen</button>
           <div id="intro-content" hidden>
             <div class="card-eyebrow"><span>✳</span> JIPPIE, LOS GEHT'S!</div>
-            <h1>Hallo, Lale!<br><em>Auf geht's!</em></h1>
-            <p>Finde Hanna, Ronja und Anton. Fahr zu ihnen und nimm sie mit!</p>
+            <h1>Hallo, <span id="intro-name">Lale</span>!<br><em>Auf geht's!</em></h1>
+            <p>Folge dem Pfeil zum Abholort und bring alle sicher ans Ziel. Hanna, Ronja und Anton radeln auch herum – nimm sie als Bonus mit!</p>
             <div class="card-divider"></div>
             <div class="how-title">SO FÄHRST DU <span>↘</span></div>
             <div class="controls-row">
@@ -50,11 +50,11 @@
         </aside>
 
         <div class="discovery-card">
-          <button class="menu-toggle" type="button" aria-expanded="true" aria-controls="discovery-content" aria-label="Kinderübersicht schließen" data-menu-name="Kinderübersicht">×</button>
+          <button class="menu-toggle" type="button" aria-expanded="true" aria-controls="discovery-content" aria-label="Mission schließen" data-menu-name="Mission">×</button>
           <div id="discovery-content" class="discovery-content">
-            <div class="friend-faces" aria-hidden="true"><span>☺</span><span>☺</span><span>☺</span></div>
-            <div><span class="discovery-kicker">WER KOMMT MIT?</span><strong>Hol die Kinder ab!</strong><small id="discovery-text">Hanna, Ronja und Anton</small></div>
-            <div class="discovery-count"><strong id="count">0</strong><span> / 3</span></div>
+            <div class="friend-faces" aria-hidden="true"><span>☺</span></div>
+            <div><span class="discovery-kicker">DEINE MISSION</span><strong id="mission-title">Gleich geht's los!</strong><small id="mission-step">Sag uns zuerst deinen Namen.</small></div>
+            <div class="discovery-count"><strong id="mission-progress">0</strong><span> / 2</span></div>
           </div>
         </div>
 
@@ -62,7 +62,7 @@
           <button class="menu-toggle" type="button" aria-expanded="true" aria-controls="minimap-content" aria-label="Übersichtskarte schließen" data-menu-name="Übersichtskarte">×</button>
           <div id="minimap-content">
             <div class="minimap-heading">ÜBERSICHT <span>N ↑</span></div>
-            <canvas id="minimap" width="320" height="220" aria-label="Übersichtskarte: Der rote Pfeil zeigt dein Auto, farbige Punkte zeigen die Kinder, die noch unterwegs sind. Norden ist oben."></canvas>
+            <canvas id="minimap" width="320" height="220" aria-label="Übersichtskarte: Der rote Pfeil zeigt dein Auto, der Stern zeigt dein Missionsziel, farbige Punkte zeigen die Kinder, die noch unterwegs sind. Norden ist oben."></canvas>
           </div>
         </div>
         <div class="zoom-controls" role="group" aria-label="Kartenvergrößerung">
@@ -85,6 +85,24 @@
           <div><button data-key="down" aria-label="Rückwärtsfahren">↓</button><button data-key="up" aria-label="Gas geben">↑</button></div>
         </div>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+        <div id="mission-dialog" class="mission-dialog" role="dialog" aria-modal="true" aria-labelledby="name-title">
+          <div class="dialog-panel">
+            <form id="name-form">
+              <div class="card-eyebrow"><span>✳</span> WILLKOMMEN IN LANGENLEBARN</div>
+              <h2 id="name-title">Wie heißt du?</h2>
+              <label class="dialog-label" for="player-name">Dein Name</label>
+              <input id="player-name" name="player-name" type="text" maxlength="20" autocomplete="given-name" required placeholder="z. B. Hanna">
+              <button class="dialog-button" type="submit">Weiter ↘</button>
+            </form>
+            <div id="mission-brief" hidden>
+              <div class="card-eyebrow"><span>✳</span> <span id="brief-kicker">NEUE MISSION</span></div>
+              <h2 id="brief-title"></h2>
+              <p><strong id="brief-greeting"></strong> <span id="brief-text"></span></p>
+              <button id="brief-start" class="dialog-button" type="button">Los geht's!</button>
+            </div>
+          </div>
+        </div>
       </section>
       <footer class="footer"><span>GUTE FAHRT! <span>✳</span></span><span>GEMEINSAM MACHT'S MEHR SPASS.</span><span>HUP, HUP! <b>↗</b></span></footer>
     </main>

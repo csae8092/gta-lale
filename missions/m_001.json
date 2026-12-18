@@ -1,0 +1,9 @@
+{
+    "title": "Hole Mama vom Wirtshaus ab",
+    "description": "Mama sitzt schon seit fünf Stunden beim Flo und findet nicht mehr nach Hause. Bitte hole Sie dort ab und bringe sie nach Hause",
+    "start": [982.3, 1062.6],
+    "mission_location": [802.5, 772.0],
+    "mission_end": [982.3, 1062.6],
+    "pickup_message": "Mama ist eingestiegen und singt schon. Schnell nach Hause!",
+    "success_message": "Danke, {name}! Mama ist gut zu Hause angekommen und liegt schon auf dem Sofa."
+}
