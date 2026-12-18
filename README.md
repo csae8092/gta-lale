@@ -90,6 +90,31 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 
 In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten bekommst du per Rechtsklick auf die Karte; das Spiel setzt die Punkte automatisch auf die nächstgelegene Straße. Ungültige Missionsdateien werden übersprungen und in der Browser-Konsole gemeldet.
 
+## Missions-Werkstatt (Editor)
+
+Mit dem Editor können Kinder – gemeinsam mit einem Erwachsenen – eigene Missionen bauen. Er fragt Schritt für Schritt:
+
+1. **Was ist passiert?** Ideen zum Antippen (ins Wasser gefallen, Regen, vergessen, Zug, Party, Tier weggelaufen, wehgetan, eingekauft oder eigene Idee)
+2. **Wer braucht Hilfe?** Name antippen oder schreiben
+3. **Wo ist die Person?** und 4. **Wohin soll sie?** Auf der Karte auf eine Straße tippen, dazu einen Ort wählen („beim Badeteich“, „nach Hause“ …)
+5. **Wer ruft dich an?**
+6. **Bilder aussuchen:** bis zu drei Emojis
+7. **Fertig!** Vorschau im Handy-Look, Erwachsene können die Texte noch anpassen, dann speichern und mit 🎮 gleich im Spiel ausprobieren.
+
+Auf der Startseite stehen alle Missionen; antippen bearbeitet, 🗑 löscht. Ein halb fertiger Entwurf bleibt im Browser erhalten.
+
+**Lokal mit Speichern in den Ordner:**
+
+```bash
+uv run scripts/mission_editor.py
+```
+
+Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://localhost:8001/editor.html>, der nur auf dem eigenen Rechner erreichbar ist, und öffnet den Browser. Neue Missionen landen als `missions/m_NNN.json` und werden in `missions/index.json` eingetragen – danach nur noch committen. Optionen: `--port 9000`, `--no-browser`.
+
+**Ohne Skript, z. B. auf GitHub Pages:** `editor.html` funktioniert genauso, speichert aber im Local Storage des Browsers. Das Spiel lädt diese Missionen zusätzlich, sie sind also im selben Browser sofort spielbar, aber nicht für andere. Mit ⬇ lässt sich eine Mission als JSON-Datei herunterladen, um sie später in den Ordner zu übernehmen (Datei nach `missions/` kopieren und in `index.json` eintragen).
+
+`index.html?mission=m_006.json` lässt das Handy nach etwa 3 Sekunden mit genau dieser Mission klingeln – so funktioniert der 🎮-Knopf.
+
 ## Projektstruktur
 
 | Datei | Inhalt |
@@ -100,6 +125,8 @@ In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten 
 | [missions/](missions/) | Missionen als JSON, aufgelistet in `missions/index.json` |
 | [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
 | [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |
+| [editor.html](editor.html), [editor.js](editor.js), [editor.css](editor.css) | Missions-Werkstatt (Editor für Kinder) |
+| [scripts/mission_editor.py](scripts/mission_editor.py) | Lokaler Server für den Editor, schreibt in `missions/` |
 | [style.css](style.css) | Gestaltung |
 | `.nojekyll` | Sorgt dafür, dass GitHub Pages die Dateien unverändert ausliefert |
 
