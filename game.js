@@ -121,7 +121,9 @@
   }
   // Easy driving: the car runs along the centre line of the street graph.
   // `rail` holds the current edge (facing from -> to) and the distance from `from`.
-  const rail = { from: null, to: null, distance: 0, pendingTurn: null, lastJunction: null, lastSteering: 0 };
+  // `turnTaken` is set once a held steering key has been used for a turn, so holding
+  // the key does not also take the next junction.
+  const rail = { from: null, to: null, distance: 0, pendingTurn: null, lastJunction: null, lastSteering: 0, turnTaken: false, lastDown: false };
   const junctionLookahead = 60;
   const junctionGrace = 18;
 
@@ -471,6 +473,7 @@
         rail.distance = length;
         return false;
       }
+      if (turn) rail.turnTaken = true;
       if (node.neighbors.length > 2) {
         rail.pendingTurn = null;
         rail.lastJunction = { node, previous: rail.from };
@@ -508,7 +511,12 @@
   function steerOnRail(steering) {
     const pressed = steering && steering !== rail.lastSteering;
     rail.lastSteering = steering;
-    if (!steering) return;
+    if (!steering) {
+      rail.turnTaken = false;
+      return;
+    }
+    if (pressed) rail.turnTaken = false;
+    if (rail.turnTaken) return;
     const ahead = car.velocity >= -0.2 ? junctionAhead(junctionLookahead) : null;
     if (ahead) {
       rail.pendingTurn = { node: ahead, direction: steering };
@@ -523,6 +531,7 @@
         rail.to = next;
         rail.distance = Math.min(rail.distance, edgeLength(rail.from, next));
         rail.lastJunction = null;
+        rail.turnTaken = true;
         return;
       }
     }
@@ -531,17 +540,27 @@
       reverseRail();
       rail.pendingTurn = null;
       rail.lastJunction = null;
+      rail.turnTaken = true;
     }
+  }
+
+  // ↓ turns the car around on the spot (U-turn) instead of reversing.
+  function uTurn() {
+    reverseRail();
+    car.velocity = Math.min(Math.max(car.velocity, 0), 20);
+    rail.pendingTurn = null;
+    rail.lastJunction = null;
   }
 
   function updateEasyDriving(dt) {
     if (!rail.from) snapToRail();
     const steering = Number(keys.right) - Number(keys.left);
+    if (keys.down && !rail.lastDown) uTurn();
+    rail.lastDown = keys.down;
     if (keys.up) car.velocity += 85 * dt;
-    if (keys.down) car.velocity -= 100 * dt;
-    if (!keys.up && !keys.down) car.velocity *= Math.exp(-1.5 * dt);
-    car.velocity = Math.max(-25, Math.min(55, car.velocity));
-    if (Math.abs(car.velocity) < 0.2 && !keys.up && !keys.down) car.velocity = 0;
+    else car.velocity *= Math.exp(-1.5 * dt);
+    car.velocity = Math.max(0, Math.min(55, car.velocity));
+    if (car.velocity < 0.2 && !keys.up) car.velocity = 0;
     steerOnRail(steering);
     if (!moveOnRail(car.velocity * dt)) car.velocity = 0;
     placeOnRail();

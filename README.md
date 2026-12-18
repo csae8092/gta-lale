@@ -10,14 +10,14 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 - Danach startet eine zufällige Mission aus dem Ordner [missions/](missions/). Folge dem Pfeil zum Abholort (**ABHOLEN**), dann weiter zum **ZIEL**. Auf der Übersichtskarte zeigt ein Stern das aktuelle Ziel.
 - Ist die Mission geschafft, siehst du deine Zeit und kannst mit „Nächste Mission“ eine andere zufällige Mission starten.
 - Bonus: Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten und radeln durch Langenlebarn. Fahr in ihre Nähe, um sie mitzunehmen.
-- **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Lenken im Stand dreht das Auto um. Die Einstellung bleibt im Browser gespeichert.
+- **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ein Tastendruck gilt für genau eine Abzweigung – auch wenn du die Taste festhältst, fährt das Auto danach geradeaus weiter. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Mit ↓ (oder S) wendet das Auto sofort (U-Turn) statt rückwärtszufahren; auch Lenken im Stand dreht es um. Die Einstellung bleibt im Browser gespeichert.
 - Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen.
 
 ## Steuerung
 
 | Aktion | Tastatur / Maus | Touch / Schaltfläche |
 | --- | --- | --- |
-| Gas geben / rückwärts | ↑ / ↓ oder W / S | ↑ / ↓ |
+| Gas geben / rückwärts (im Leicht-Modus: wenden) | ↑ / ↓ oder W / S | ↑ / ↓ |
 | Lenken | ← / → oder A / D | ← / → |
 | Hineinzoomen | 1 oder Mausrad | + |
 | Herauszoomen | 2 oder Mausrad | − |
