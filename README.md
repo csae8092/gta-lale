@@ -15,6 +15,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 - Ist die Mission geschafft, bekommst du eine Nachricht mit deiner Zeit, und bald klingelt das Handy wieder.
 - Bonus: Hanna, Ronja und Anton starten bei jedem Neuladen an zufälligen Punkten und radeln durch Langenlebarn. Fahr in ihre Nähe, um sie mitzunehmen.
 - **Leichtes Fahren** (Schaltfläche „Leicht“ oben rechts): Das Auto fährt von selbst in der Straßenmitte und folgt Kurven. Drückst du kurz vor einer Kreuzung oder Abzweigung ← oder →, biegt es dort in die gewünschte Straße ein; der Blinker zeigt die gewählte Richtung. Ein Tastendruck gilt für genau eine Abzweigung – auch wenn du die Taste festhältst, fährt das Auto danach geradeaus weiter. Ohne Lenken fährt es geradeaus weiter, an einer T-Kreuzung wartet es, bis du lenkst. Mit ↓ (oder S) wendet das Auto sofort (U-Turn) statt rückwärtszufahren; auch Lenken im Stand dreht es um. Die Einstellung bleibt im Browser gespeichert.
+- **Blaulicht** (Leertaste oder 🚨 oben rechts): Auf dem Autodach blinkt ein Blaulicht, das Martinshorn ertönt und das Auto darf bis zu 90 statt 55 km/h fahren. Schaltest du es aus, bremst das Auto sanft wieder auf 55 km/h ab.
 - Das Auto bleibt auf den Straßen und wird beim Lenken sanft langsamer. Du kannst auch im Stand lenken oder rückwärtsfahren, um aus engen Stellen herauszukommen.
 
 ## Steuerung
@@ -26,6 +27,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 | Hineinzoomen | 1 oder Mausrad | + |
 | Herauszoomen | 2 oder Mausrad | − |
 | Zurück zum Startpunkt | – | ↻ (Missionsfortschritt und abgeholte Kinder bleiben erhalten) |
+| Blaulicht ein/aus (bis 90 km/h) | Leertaste | 🚨 |
 | Leichtes Fahren ein/aus | – | Leicht |
 | Lautstärke von Geräuschen und Musik | – | 🔊 |
 | XY-Koordinaten kopieren | Rechtsklick auf die Karte | – |
@@ -42,7 +44,7 @@ Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und 
 
 ### Ton
 
-Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Ein eingehender Anruf klingelt mit einem klassischen Handy-Trillern. Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
+Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Ein eingehender Anruf klingelt mit einem klassischen Handy-Trillern, das Blaulicht hat ein Martinshorn (Tatü-tata). Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
 
 ## Lokal starten
 
