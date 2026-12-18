@@ -1,0 +1,10 @@
+{
+    "title": "Wir brauchen EIER!!!!",
+    "caller": "Mama",
+    "picture": "👩 🛒 🛍️",
+    "description": "Papa ist im Kindergarten obwohl er eigentlich Eier kaufen soll!",
+    "mission_location": [687.5, 837.7],
+    "mission_end": [1167.9, 713.6],
+    "pickup_message": "Danke, dass du kommst! Auf geht's zum Billa.",
+    "success_message": "Danke, {name}! Mission geschafft."
+}

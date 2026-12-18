@@ -1014,7 +1014,29 @@
       optionalText(data.caller) && optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
   }
 
+  // Missions made in the editor without the local server live in this browser.
+  function loadBrowserMissions() {
+    try {
+      const list = JSON.parse(localStorage.getItem("customMissions") || "[]");
+      if (!Array.isArray(list)) return [];
+      return list.filter(item => item && validMission(item.mission)).map(item => ({ ...item.mission, file: item.id }));
+    } catch (error) {
+      console.warn("Eigene Missionen aus dem Browser konnten nicht gelesen werden.", error);
+      return [];
+    }
+  }
+
   async function loadMissions() {
+    let fromFiles = [];
+    try {
+      fromFiles = await loadFileMissions();
+    } catch (error) {
+      console.error("Missionen konnten nicht geladen werden.", error);
+    }
+    return [...fromFiles, ...loadBrowserMissions()];
+  }
+
+  async function loadFileMissions() {
     const base = new URL("missions/", document.baseURI);
     const response = await fetch(new URL("index.json", base));
     if (!response.ok) throw new Error(`missions/index.json: HTTP ${response.status}`);
@@ -1033,10 +1055,10 @@
     }));
     return loaded.filter(Boolean);
   }
-  const missionsReady = loadMissions().then(
-    loaded => { missions = loaded; },
-    error => { console.error("Missionen konnten nicht geladen werden.", error); }
-  );
+  const missionsReady = loadMissions().then(loaded => { missions = loaded; });
+  // index.html?mission=m_006.json (from the editor's "try it" button): this
+  // mission calls first, after a short moment.
+  let requestedMission = new URLSearchParams(location.search).get("mission");
 
   function updateMissionCard() {
     if (!mission) {
@@ -1071,7 +1093,9 @@
   }
 
   function ring() {
-    offeredMission = pickMission(lastMission);
+    const requested = missions.find(item => item.file === requestedMission);
+    requestedMission = null;
+    offeredMission = requested || pickMission(lastMission);
     if (!offeredMission) return;
     showPhone("ringing");
     showOffer();
@@ -1188,7 +1212,7 @@
     dialog.hidden = true;
     updateMissionCard();
     if (missions.length) {
-      callTimer = randomCallDelay();
+      callTimer = missions.some(item => item.file === requestedMission) ? 3 : randomCallDelay();
       notify(`Hallo ${name}! Fahr los – gleich klingelt dein Handy. 📱`, 4500);
     } else {
       notify("Die Missionen konnten nicht geladen werden (Spiel über einen Webserver starten). Freie Fahrt!", 6000);
