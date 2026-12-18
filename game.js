@@ -12,12 +12,23 @@
   const dialog = document.getElementById("mission-dialog");
   const nameForm = document.getElementById("name-form");
   const nameInput = document.getElementById("player-name");
-  const missionBrief = document.getElementById("mission-brief");
-  const briefKicker = document.getElementById("brief-kicker");
-  const briefTitle = document.getElementById("brief-title");
-  const briefGreeting = document.getElementById("brief-greeting");
-  const briefText = document.getElementById("brief-text");
-  const briefStart = document.getElementById("brief-start");
+  const phone = document.getElementById("phone");
+  const phoneRinging = document.getElementById("phone-ringing");
+  const phoneMessage = document.getElementById("phone-message");
+  const phoneCaller = document.getElementById("phone-caller");
+  const phoneAvatar = document.getElementById("phone-avatar");
+  const phoneTitle = document.getElementById("phone-title");
+  const phoneGreeting = document.getElementById("phone-greeting");
+  const phoneText = document.getElementById("phone-text");
+  const phoneAccept = document.getElementById("phone-accept");
+  const phoneDecline = document.getElementById("phone-decline");
+  const phoneOther = document.getElementById("phone-other");
+  const phoneClose = document.getElementById("phone-close");
+  const phoneMessageFrom = document.getElementById("phone-message-from");
+  const phoneMessageTitle = document.getElementById("phone-message-title");
+  const phoneMessageText = document.getElementById("phone-message-text");
+  const phoneMessageTime = document.getElementById("phone-message-time");
+  const phonePicture = document.getElementById("phone-picture");
   const toast = document.getElementById("toast");
   const soundToggle = document.getElementById("sound-toggle");
   const soundMenu = document.getElementById("sound-menu");
@@ -26,11 +37,12 @@
   const easyToggle = document.getElementById("easy-toggle");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
+  // What the driving code reads: the real keys, or nothing while the phone is busy.
+  const noInput = { up: false, down: false, left: false, right: false };
+  let input = keys;
   const start = { x: 985.5, y: 1077.9, angle: -1.87 };
   // The starting access road meets the cyclists' network at this junction.
   const cyclistNetworkStart = { x: 973, y: 1036.2 };
-  // Where the car (re)starts: the default start until a mission sets its own.
-  const spawn = { ...start };
   const car = { ...start, velocity: 0 };
   const camera = { x: car.x, y: car.y };
   const world = { width: 2590, height: 1776 };
@@ -106,10 +118,16 @@
   let playerName = "";
   let missions = [];
   let mission = null;
-  // null (briefing or no mission), "pickup", "deliver" or "done"
+  // null (no mission running), "pickup" or "deliver"
   let missionPhase = null;
-  // What the dialog button does next: "start" the briefed mission or brief the "next" one.
-  let briefAction = "start";
+  // Phone: "idle", "ringing" (a mission is offered) or "message" (mission done).
+  let phoneState = "idle";
+  let offeredMission = null;
+  // The last mission played or declined; the next call offers a different one.
+  let lastMission = null;
+  // Seconds until the phone rings; null while a mission runs or the phone is busy.
+  let callTimer = null;
+  let phoneTimer;
   const arrivalRadius = 25;
   let easyMode = false;
   try {
@@ -552,13 +570,13 @@
 
   function updateEasyDriving(dt) {
     if (!rail.from) snapToRail();
-    const steering = Number(keys.right) - Number(keys.left);
-    if (keys.down && !rail.lastDown) uTurn();
-    rail.lastDown = keys.down;
-    if (keys.up) car.velocity += 85 * dt;
+    const steering = Number(input.right) - Number(input.left);
+    if (input.down && !rail.lastDown) uTurn();
+    rail.lastDown = input.down;
+    if (input.up) car.velocity += 85 * dt;
     else car.velocity *= Math.exp(-1.5 * dt);
     car.velocity = Math.max(0, Math.min(55, car.velocity));
-    if (car.velocity < 0.2 && !keys.up) car.velocity = 0;
+    if (car.velocity < 0.2 && !input.up) car.velocity = 0;
     steerOnRail(steering);
     if (!moveOnRail(car.velocity * dt)) car.velocity = 0;
     placeOnRail();
@@ -917,13 +935,9 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
   }
 
-  function startRoundTimer() {
-    if (roundStart === null) roundStart = performance.now();
-  }
-
   function resetCar() {
-    Object.assign(car, spawn, { velocity: 0 });
-    Object.assign(camera, { x: spawn.x, y: spawn.y });
+    Object.assign(car, start, { velocity: 0 });
+    Object.assign(camera, { x: start.x, y: start.y });
     rail.from = null;
   }
 
@@ -931,8 +945,8 @@
 
   const fillName = text => text.replaceAll("{name}", playerName);
 
-  // Nearest point on a street centre line, facing along the street towards `toward`.
-  function roadPoint([x, y], toward) {
+  // Nearest point on a street centre line.
+  function roadPoint([x, y]) {
     let best = null;
     let bestDistance = Infinity;
     for (const a of drivingGraph) {
@@ -943,11 +957,10 @@
         const distance = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
         if (distance < bestDistance) {
           bestDistance = distance;
-          best = { x: a.x + t * dx, y: a.y + t * dy, angle: Math.atan2(dy, dx) };
+          best = { x: a.x + t * dx, y: a.y + t * dy };
         }
       }
     }
-    if (toward && Math.cos(Math.atan2(toward[1] - best.y, toward[0] - best.x) - best.angle) < 0) best.angle += Math.PI;
     return best;
   }
 
@@ -956,8 +969,8 @@
       value[0] >= 0 && value[0] <= world.width && value[1] >= 0 && value[1] <= world.height;
     const optionalText = value => value === undefined || typeof value === "string";
     return data && typeof data.title === "string" && typeof data.description === "string" &&
-      point(data.start) && point(data.mission_location) && point(data.mission_end) &&
-      optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
+      point(data.mission_location) && point(data.mission_end) &&
+      optionalText(data.caller) && optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
   }
 
   async function loadMissions() {
@@ -987,97 +1000,133 @@
   function updateMissionCard() {
     if (!mission) {
       missionTitle.textContent = "Freie Fahrt";
-      missionStep.textContent = "Fahr herum und sammle die Kinder ein.";
+      missionStep.textContent = missions.length ? "Fahr herum – gleich klingelt dein Handy." : "Fahr herum und sammle die Kinder ein.";
       missionProgress.textContent = "0";
       return;
     }
-    missionTitle.textContent = mission.title;
-    const steps = {
-      pickup: ["Folge dem Pfeil zum Abholort.", 0],
-      deliver: ["Jetzt ab zum Ziel!", 1],
-      done: ["Mission geschafft!", 2]
-    };
-    const [text, progress] = steps[missionPhase] || ["Lies deinen Auftrag!", 0];
-    missionStep.textContent = text;
-    missionProgress.textContent = String(progress);
+    missionTitle.textContent = mission.data.title;
+    missionStep.textContent = missionPhase === "pickup" ? "Folge dem Pfeil zum Abholort." : "Jetzt ab zum Ziel!";
+    missionProgress.textContent = missionPhase === "pickup" ? "0" : "1";
   }
 
-  function showDialog(content) {
-    nameForm.hidden = content !== nameForm;
-    missionBrief.hidden = content !== missionBrief;
-    dialog.setAttribute("aria-labelledby", content === nameForm ? "name-title" : "brief-title");
-    dialog.hidden = false;
-    Object.keys(keys).forEach(key => { keys[key] = false; });
-    (content === nameForm ? nameInput : briefStart).focus();
+  // ----- Phone calls -----
+
+  const randomCallDelay = () => 5 + Math.random() * 15;
+
+  // A random mission other than the running one and those passed in `exclude`.
+  function pickMission(...exclude) {
+    const others = missions.filter(item => item !== mission?.data && !exclude.includes(item));
+    const choices = others.length ? others : missions;
+    return choices[Math.floor(Math.random() * choices.length)] || null;
   }
 
-  function chooseMission() {
-    const choices = missions.length > 1 ? missions.filter(item => item !== mission?.data) : missions;
-    const data = choices[Math.floor(Math.random() * choices.length)];
-    if (!data) {
-      mission = null;
-      return;
-    }
-    mission = {
-      data,
-      title: data.title,
-      pickup: roadPoint(data.mission_location),
-      end: roadPoint(data.mission_end)
-    };
-    const startPoint = roadPoint(data.start, data.mission_location);
-    Object.assign(spawn, startPoint);
+  function showPhone(state) {
+    phoneState = state;
+    phone.dataset.state = state;
+    phone.hidden = state === "idle";
+    phoneRinging.hidden = state !== "ringing";
+    phoneMessage.hidden = state !== "message";
+    clearTimeout(phoneTimer);
   }
 
-  function briefMission() {
-    missionPhase = null;
-    chooseMission();
-    resetCar();
-    roundStart = null;
-    if (mission) {
-      briefKicker.textContent = "NEUE MISSION";
-      briefTitle.textContent = mission.title;
-      briefGreeting.textContent = fillName(mission.data.greeting ?? "Hey {name}!");
-      briefText.textContent = fillName(mission.data.description);
-    } else {
-      briefKicker.textContent = "FREIE FAHRT";
-      briefTitle.textContent = "Keine Mission gefunden";
-      briefGreeting.textContent = `Hey ${playerName}!`;
-      briefText.textContent = "Die Missionen konnten nicht geladen werden. Starte das Spiel über einen Webserver (siehe README). Du kannst trotzdem herumfahren und die Kinder einsammeln.";
-    }
-    briefStart.textContent = "Los geht's!";
-    briefAction = "start";
+  function ring() {
+    offeredMission = pickMission(lastMission);
+    if (!offeredMission) return;
+    showPhone("ringing");
+    showOffer();
+    GameAudio.ring();
+  }
+
+  function showOffer() {
+    const caller = offeredMission.caller ?? "Unbekannte Nummer";
+    phoneCaller.textContent = caller;
+    phonePicture.textContent = offeredMission.picture ?? "📞";
+    phoneAvatar.textContent = (offeredMission.caller ?? "?").trim().charAt(0).toUpperCase() || "?";
+    phoneTitle.textContent = offeredMission.title;
+    phoneGreeting.textContent = fillName(offeredMission.greeting ?? "Hey {name}!");
+    phoneText.textContent = fillName(offeredMission.description);
+    phoneText.parentElement.scrollTop = 0;
+    phoneOther.disabled = missions.length < 2;
+  }
+
+  function hangUp() {
+    GameAudio.stopRing();
+    showPhone("idle");
+    if (!mission) callTimer = randomCallDelay();
+  }
+
+  function acceptCall() {
+    if (phoneState !== "ringing") return;
+    const data = offeredMission;
+    GameAudio.stopRing();
+    GameAudio.pickupPhone();
+    showPhone("idle");
+    mission = { data, pickup: roadPoint(data.mission_location), end: roadPoint(data.mission_end) };
+    missionPhase = "pickup";
+    roundStart = performance.now();
+    callTimer = null;
     updateMissionCard();
-    showDialog(missionBrief);
+    notify(`Los geht's! Folge dem Pfeil. ➜`);
+  }
+
+  function declineCall() {
+    if (phoneState !== "ringing") return;
+    lastMission = offeredMission;
+    hangUp();
+    notify("📵 Abgelehnt – gleich ruft jemand anderes an.");
+  }
+
+  function otherMission() {
+    if (phoneState !== "ringing") return;
+    offeredMission = pickMission(offeredMission);
+    showOffer();
   }
 
   function completeMission() {
     const seconds = roundStart === null ? 0 : (performance.now() - roundStart) / 1000;
+    const data = mission.data;
+    lastMission = data;
     roundStart = null;
-    missionPhase = "done";
-    car.velocity = 0;
+    mission = null;
+    missionPhase = null;
     updateMissionCard();
     GameAudio.success();
-    briefKicker.textContent = "MISSION GESCHAFFT";
-    briefTitle.textContent = `Bravo, ${playerName}!`;
-    briefGreeting.textContent = fillName(mission.data.success_message ?? "Mission erfüllt!");
-    briefText.textContent = `Du hast ${seconds.toFixed(1).replace(".", ",")} Sekunden gebraucht.`;
-    briefStart.textContent = "Nächste Mission ↘";
-    briefAction = "next";
-    showDialog(missionBrief);
+    phoneMessageFrom.textContent = data.caller ?? "Unbekannte Nummer";
+    phoneMessageTitle.textContent = `Mission geschafft: ${data.title}`;
+    phoneMessageText.textContent = fillName(data.success_message ?? "Danke, {name}! Mission erfüllt.");
+    phoneMessageTime.textContent = `⏱ ${seconds.toFixed(1).replace(".", ",")} Sekunden`;
+    document.getElementById("phone-message-picture").textContent = data.picture ? `🏆 ${data.picture}` : "🏆";
+    showPhone("message");
+    phoneTimer = setTimeout(hangUp, 15000);
   }
 
-  function updateMission() {
+  function updateMission(dt) {
+    if (!dialog.hidden) return;
+    if (!mission && phoneState === "idle" && callTimer !== null) {
+      callTimer -= dt;
+      if (callTimer <= 0) {
+        callTimer = null;
+        ring();
+      }
+    }
     const target = missionTarget();
     if (!target || Math.hypot(car.x - target.x, car.y - target.y) >= arrivalRadius) return;
     if (missionPhase === "pickup") {
       missionPhase = "deliver";
       updateMissionCard();
       playPickupSound();
-      notify(fillName(mission.data.pickup_message ?? "Eingestiegen! Jetzt ab zum Ziel."), 4500);
+      const message = fillName(mission.data.pickup_message ?? "Eingestiegen! Jetzt ab zum Ziel.");
+      notify(message, 4500);
     } else {
       completeMission();
     }
   }
+
+  phoneAccept.addEventListener("click", acceptCall);
+  phoneDecline.addEventListener("click", declineCall);
+  phoneOther.addEventListener("click", otherMission);
+  phoneClose.addEventListener("click", hangUp);
+
 
   nameForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -1095,18 +1144,14 @@
     button.disabled = true;
     await missionsReady;
     button.disabled = false;
-    briefMission();
-  });
-
-  briefStart.addEventListener("click", () => {
-    startAudio();
-    if (briefAction === "next") {
-      briefMission();
-      return;
-    }
     dialog.hidden = true;
-    missionPhase = mission ? "pickup" : null;
     updateMissionCard();
+    if (missions.length) {
+      callTimer = randomCallDelay();
+      notify(`Hallo ${name}! Fahr los – gleich klingelt dein Handy. 📱`, 4500);
+    } else {
+      notify("Die Missionen konnten nicht geladen werden (Spiel über einen Webserver starten). Freie Fahrt!", 6000);
+    }
   });
 
   // ----- Sound -----
@@ -1151,16 +1196,16 @@
     notify("Audio wird von diesem Browser nicht unterstützt.");
   }
 
-  const updateEngineSound = () => GameAudio.engine(Math.abs(car.velocity), dialog.hidden && keys.up);
+  const updateEngineSound = () => GameAudio.engine(Math.abs(car.velocity), dialog.hidden && input.up);
   const playPickupSound = () => GameAudio.pickup();
 
   function updateFreeDriving(dt) {
-    const steering = Number(keys.right) - Number(keys.left);
-    if (keys.up && (!steering || car.velocity < 30)) car.velocity += 85 * dt;
-    if (keys.down) car.velocity -= 100 * dt;
-    if (!keys.up && !keys.down) car.velocity *= Math.exp(-1.5 * dt);
+    const steering = Number(input.right) - Number(input.left);
+    if (input.up && (!steering || car.velocity < 30)) car.velocity += 85 * dt;
+    if (input.down) car.velocity -= 100 * dt;
+    if (!input.up && !input.down) car.velocity *= Math.exp(-1.5 * dt);
     car.velocity = Math.max(-25, Math.min(55, car.velocity));
-    if (Math.abs(car.velocity) < 0.2 && !keys.up && !keys.down) car.velocity = 0;
+    if (Math.abs(car.velocity) < 0.2 && !input.up && !input.down) car.velocity = 0;
     if (steering && car.velocity > 30) car.velocity = Math.max(30, car.velocity - 20 * dt);
     const direction = car.velocity < -0.2 ? -1 : 1;
     const turnSpeed = Math.max(3.2, Math.min(7, Math.abs(car.velocity) * 0.22));
@@ -1179,10 +1224,15 @@
     for (const cyclist of cyclists) {
       if (!cyclist.collected) advanceCyclist(cyclist, dt);
     }
-    if ((missionPhase === "pickup" || missionPhase === "deliver") && (keys.up || keys.down || keys.left || keys.right)) startRoundTimer();
+    // Don't text and drive: while the phone rings or shows a message the car brakes.
+    const phoneBusy = phoneState !== "idle";
+    input = phoneBusy ? noInput : keys;
     if (!dialog.hidden) car.velocity = 0;
-    else if (easyMode) updateEasyDriving(dt);
-    else updateFreeDriving(dt);
+    else {
+      if (phoneBusy) car.velocity *= Math.exp(-5 * dt);
+      if (easyMode) updateEasyDriving(dt);
+      else updateFreeDriving(dt);
+    }
     const follow = 1 - Math.exp(-5 * dt);
     camera.x += (car.x - camera.x) * follow;
     camera.y += (car.y - camera.y) * follow;
@@ -1198,7 +1248,7 @@
         playPickupSound();
       }
     }
-    updateMission();
+    updateMission(dt);
     const speed = Math.round(Math.abs(car.velocity));
     speedDisplay.textContent = speed;
     bars.forEach((bar, i) => bar.classList.toggle("active", speed > i * 14 + 2));
@@ -1242,6 +1292,7 @@
   });
   sfxSlider.addEventListener("input", updateVolumes);
   musicSlider.addEventListener("input", updateVolumes);
+
   // A sample sound lets the player hear the effects volume.
   sfxSlider.addEventListener("change", () => {
     startAudio();
@@ -1340,7 +1391,7 @@
   } catch (error) {
     console.warn("Gespeicherter Name konnte nicht gelesen werden.", error);
   }
-  showDialog(nameForm);
+  nameInput.focus();
   resize();
   requestAnimationFrame(frame);
 })();

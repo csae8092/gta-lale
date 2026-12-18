@@ -1,9 +1,11 @@
 {
     "title": "Besuch am Bahnhof",
-    "description": "Onkel Anton kommt mit dem Zug nach Langenlebarn und will unbedingt baden gehen. Hol ihn beim Bahnhof ab und bring ihn zum Badeteich an der Sandfeldgasse.",
+    "caller": "Mama",
+    "picture": "🚆 👨 🏊",
+    "description": "Yassi kommt mit dem Zug nach Langenlebarn und will unbedingt baden gehen. Hol ihn beim Bahnhof ab und bring ihn zum Badeteich an der Sandfeldgasse.",
     "start": [874.4, 1118.5],
     "mission_location": [1001.4, 1254.3],
     "mission_end": [1972.5, 466.7],
-    "pickup_message": "Onkel Anton hat seine Badehose schon an. Auf zum Teich!",
-    "success_message": "Platsch! Onkel Anton ist im Wasser. Danke fürs Fahren, {name}!"
+    "pickup_message": "Yassi hat seine Badehose schon an. Auf zum Teich!",
+    "success_message": "Platsch! Yassi ist im Wasser. Danke fürs Fahren, {name}!"
 }

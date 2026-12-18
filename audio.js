@@ -1,5 +1,6 @@
 // Sounds and background music, generated with the Web Audio API (no audio files).
-// Exposes `GameAudio` with start(), setVolumes(), engine(), pickup() and success().
+// Exposes `GameAudio` with start(), setVolumes(), engine(), pickup(), success(),
+// ring(), stopRing() and pickupPhone().
 const GameAudio = (() => {
   "use strict";
 
@@ -194,6 +195,40 @@ const GameAudio = (() => {
     }
   }
 
+  // ----- Phone -----
+
+  let ringTimer = null;
+
+  // Classic phone trill: two bursts of fast alternating tones, then a pause.
+  function ringOnce() {
+    const start = context.currentTime + 0.02;
+    for (let burst = 0; burst < 2; burst++) {
+      for (let i = 0; i < 12; i++) {
+        const time = start + burst * 0.55 + i * 0.035;
+        note({ frequency: i % 2 ? 1320 : 1760, time, duration: 0.04, type: "triangle", volume: 0.13, attack: 0.002, destination: sfxBus });
+      }
+    }
+  }
+
+  function ring() {
+    if (!context) return;
+    stopRing();
+    ringOnce();
+    ringTimer = setInterval(ringOnce, 2200);
+  }
+
+  function stopRing() {
+    clearInterval(ringTimer);
+    ringTimer = null;
+  }
+
+  function pickupPhone() {
+    if (!context) return;
+    const now = context.currentTime + 0.01;
+    note({ frequency: 880, time: now, duration: 0.08, type: "sine", volume: 0.15, attack: 0.002, destination: sfxBus });
+    note({ frequency: 1320, time: now + 0.08, duration: 0.12, type: "sine", volume: 0.15, attack: 0.002, destination: sfxBus });
+  }
+
   // ----- Background music -----
 
   // An original, bouncy polka in C major at 132 BPM: oom-pah bass, xylophone
@@ -381,5 +416,5 @@ const GameAudio = (() => {
     return true;
   }
 
-  return { start, setVolumes, engine: setEngine, pickup, success, supported: Boolean(window.AudioContext) };
+  return { start, setVolumes, engine: setEngine, pickup, success, ring, stopRing, pickupPhone, supported: Boolean(window.AudioContext) };
 })();
