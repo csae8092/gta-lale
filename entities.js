@@ -46,5 +46,17 @@ const Entities = (() => {
 
   const callerEmoji = caller => person(caller)?.emoji ?? null;
 
-  return { load, person, place, point, personName, callerName, callerEmoji };
+  // Copies of the lists, for the editor.
+  const all = () => ({
+    persons: [...persons.values()].map(item => ({ ...item })),
+    places: [...places.values()].map(item => ({ ...item, home_of: [...(item.home_of || [])] }))
+  });
+
+  // After the editor saved new lists.
+  function set(personList, placeList) {
+    persons = new Map(personList.map(item => [item.id, item]));
+    places = new Map(placeList.map(item => [item.id, item]));
+  }
+
+  return { load, person, place, point, personName, callerName, callerEmoji, all, set };
 })();

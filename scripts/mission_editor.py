@@ -1,7 +1,8 @@
 """Local server for the mission editor.
 
 Serves the game folder and a small JSON API that reads and writes the
-mission files in ``missions/``. Binds to localhost only.
+mission files in ``missions/`` and the people and places in ``data/``.
+Binds to localhost only.
 
     uv run scripts/mission_editor.py            # http://localhost:8001/editor.html
     uv run scripts/mission_editor.py --port 9000 --no-browser
@@ -26,6 +27,9 @@ WORLD = (2590, 1776)
 REQUIRED_TEXT = ("title", "description")
 OPTIONAL_TEXT = ("caller", "picture", "greeting", "pickup_message", "success_message")
 POINTS = ("mission_location", "mission_end")
+ID_PATTERN = re.compile(r"[a-z0-9_]{1,40}")
+PERSON_KEYS = ("id", "first_name", "last_name", "nickname", "age", "emoji", "home")
+PLACE_KEYS = ("id", "name", "emoji", "location", "home_of")
 lock = threading.Lock()
 
 
@@ -49,6 +53,100 @@ def write_json(path: Path, data) -> None:
     path.write_text(text + "\n", encoding="utf-8")
 
 
+def is_point(value) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) == 2
+        and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+        and 0 <= value[0] <= WORLD[0]
+        and 0 <= value[1] <= WORLD[1]
+    )
+
+
+def is_text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def write_entities(path: Path, items: list[dict], keys: tuple[str, ...]) -> None:
+    """One entry per line, like the hand-written files; points as [982.0, 1062.6], not [982, 1062.6]."""
+    def value(key, item):
+        return [float(v) for v in item[key]] if key in ("home", "location") and item[key] is not None else item[key]
+    lines = [json.dumps({key: value(key, item) for key in keys if key in item}, ensure_ascii=False) for item in items]
+    path.write_text("[\n" + ",\n".join(f"    {line}" for line in lines) + "\n]\n", encoding="utf-8")
+
+
+def validate_entities(data) -> str | None:
+    """Return an error message, or None if people and places fit together and to the missions."""
+    if not isinstance(data, dict) or not isinstance(data.get("persons"), list) or not isinstance(data.get("places"), list):
+        return "„persons“ und „places“ müssen Listen sein"
+    persons, places = data["persons"], data["places"]
+    person_ids: set[str] = set()
+    for person in persons:
+        if not isinstance(person, dict) or not isinstance(person.get("id"), str) or not ID_PATTERN.fullmatch(person["id"]):
+            return "Ungültige Personen-ID"
+        pid = person["id"]
+        if pid in person_ids:
+            return f"Personen-ID „{pid}“ gibt es zweimal"
+        person_ids.add(pid)
+        if not is_text(person.get("first_name")):
+            return f"„{pid}“: Vorname fehlt"
+        if not is_text(person.get("emoji")):
+            return f"„{pid}“: Bild fehlt"
+        for key in ("last_name", "nickname"):
+            if key in person and not isinstance(person[key], str):
+                return f"„{pid}“: „{key}“ muss Text sein"
+        age = person.get("age")
+        if age is not None and not (isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 150):
+            return f"„{pid}“: Alter muss eine Zahl von 0 bis 150 sein"
+        if person.get("home") is not None and not is_point(person["home"]):
+            return f"„{pid}“: Wohnadresse muss ein Punkt auf der Karte sein"
+    place_ids: set[str] = set()
+    residence: dict[str, dict] = {}
+    for place in places:
+        if not isinstance(place, dict) or not isinstance(place.get("id"), str) or not ID_PATTERN.fullmatch(place["id"]):
+            return "Ungültige Orts-ID"
+        lid = place["id"]
+        if lid in place_ids:
+            return f"Orts-ID „{lid}“ gibt es zweimal"
+        place_ids.add(lid)
+        if not is_text(place.get("name")):
+            return f"„{lid}“: Name fehlt"
+        if not is_text(place.get("emoji")):
+            return f"„{lid}“: Bild fehlt"
+        if not is_point(place.get("location")):
+            return f"„{lid}“: Ort muss ein Punkt auf der Karte sein"
+        home_of = place.get("home_of", [])
+        if not isinstance(home_of, list):
+            return f"„{lid}“: „home_of“ muss eine Liste sein"
+        for pid in home_of:
+            if pid not in person_ids:
+                return f"„{lid}“: unbekannte Person „{pid}“"
+            if pid in residence:
+                return f"„{pid}“ wohnt an zwei Orten"
+            residence[pid] = place
+    for person in persons:
+        place = residence.get(person["id"])
+        if place and person.get("home") != place["location"]:
+            return f"Wohnadresse von „{person['id']}“ passt nicht zu „{place['id']}“"
+    # Missions must keep working.
+    known_persons = read_ids("persons.json")
+    for file in read_index():
+        try:
+            mission = json.loads((MISSIONS / file).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        needed = [mission.get("person")]
+        if mission.get("caller") in known_persons:
+            needed.append(mission["caller"])
+        for pid in needed:
+            if isinstance(pid, str) and pid not in person_ids:
+                return f"Mission {file} braucht die Person „{pid}“"
+        for key in POINTS:
+            if isinstance(mission.get(key), str) and mission[key] not in place_ids:
+                return f"Mission {file} braucht den Ort „{mission[key]}“"
+    return None
+
+
 def validate(data) -> str | None:
     """Return an error message, or None if the mission is valid (same rules as the game)."""
     if not isinstance(data, dict):
@@ -68,13 +166,7 @@ def validate(data) -> str | None:
             if point not in places:
                 return f"„{key}“: unbekannter Ort „{point}“"
             continue
-        if not (
-            isinstance(point, list)
-            and len(point) == 2
-            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in point)
-            and 0 <= point[0] <= WORLD[0]
-            and 0 <= point[1] <= WORLD[1]
-        ):
+        if not is_point(point):
             return f"„{key}“ muss ein Punkt auf der Karte sein"
     return None
 
@@ -156,7 +248,19 @@ class Handler(SimpleHTTPRequestHandler):
         print(f"Neue Mission gespeichert: missions/{file}", flush=True)
         self.send_json(HTTPStatus.CREATED, {"file": file})
 
+    def put_entities(self):
+        data = self.read_body()
+        with lock:
+            if error := validate_entities(data):
+                return self.send_json(HTTPStatus.BAD_REQUEST, {"error": error})
+            write_entities(DATA / "persons.json", data["persons"], PERSON_KEYS)
+            write_entities(DATA / "places.json", data["places"], PLACE_KEYS)
+        print("Personen und Orte gespeichert: data/persons.json, data/places.json", flush=True)
+        self.send_json(HTTPStatus.OK, {"persons": len(data["persons"]), "places": len(data["places"])})
+
     def do_PUT(self):
+        if self.path.split("?", 1)[0] == "/api/entities":
+            return self.put_entities()
         api, name = self.route()
         if not api:
             return self.send_json(HTTPStatus.NOT_FOUND, {"error": "Unbekannt"})

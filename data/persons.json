@@ -1,6 +1,6 @@
 [
-    {"id": "mama", "first_name": "Sabine", "last_name": "Huber", "nickname": "Mama", "age": 42, "emoji": "👩", "home": [982.3, 1062.6]},
-    {"id": "papa", "first_name": "Martin", "last_name": "Huber", "nickname": "Papa", "age": 44, "emoji": "👨", "home": [982.3, 1062.6]},
+    {"id": "mama", "first_name": "Ivana", "last_name": "Busenlilly", "nickname": "Mama", "age": 42, "emoji": "👩", "home": [982.3, 1062.6]},
+    {"id": "papa", "first_name": "Peter", "last_name": "Power", "nickname": "Papa", "age": 44, "emoji": "👨", "home": [982.3, 1062.6]},
     {"id": "hanna", "first_name": "Hanna", "last_name": "Huber", "age": 8, "emoji": "👧", "home": [982.3, 1062.6]},
     {"id": "oma", "first_name": "Gertrude", "last_name": "Huber", "nickname": "Oma", "age": 72, "emoji": "👵", "home": [1.3, 738.5]},
     {"id": "opa", "first_name": "Josef", "last_name": "Huber", "nickname": "Opa", "age": 75, "emoji": "👴", "home": [1.3, 738.5]},

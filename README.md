@@ -120,7 +120,7 @@ Personen und Orte stehen als eigene Objekte in [data/persons.json](data/persons.
 | `location` | Punkt `[X, Y]` auf der Karte |
 | `home_of` | Liste der Personen-IDs, die hier wohnen (kann leer sein). Ihr `home` ist derselbe Punkt wie `location`. |
 
-Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden. Der Editor wählt Personen und Orte noch nicht aus Listen aus: Neue Missionen bekommen weiterhin Text und Koordinaten. Beim Bearbeiten bleiben vorhandene Verweise erhalten, solange Anrufer und Punkte nicht geändert werden.
+Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden – am einfachsten in der Missions-Werkstatt (siehe unten). Der Missions-Assistent wählt Personen und Orte noch nicht aus Listen aus: Neue Missionen bekommen weiterhin Text und Koordinaten. Beim Bearbeiten einer Mission bleiben vorhandene Verweise erhalten, solange Anrufer und Punkte nicht geändert werden.
 
 ## Missions-Werkstatt (Editor)
 
@@ -135,13 +135,15 @@ Mit dem Editor können Kinder – gemeinsam mit einem Erwachsenen – eigene Mis
 
 Auf der Startseite stehen alle Missionen; antippen bearbeitet, 🗑 löscht. Ein halb fertiger Entwurf bleibt im Browser erhalten.
 
+Über die Reiter **🧑 Personen** und **📍 Orte** lassen sich Personen und Orte anlegen, ändern und löschen. Bei einer Person wählst du den Wohnort aus der Liste der Orte, bei einem Ort tippst du auf die Karte und wählst, wer dort wohnt. `home` und `home_of` bleiben dabei automatisch zusammenpassend. Personen und Orte, die eine Mission verwendet, lassen sich nicht löschen. Das Bearbeiten funktioniert nur mit dem lokalen Server (siehe unten), der in `data/persons.json` und `data/places.json` schreibt; ohne ihn sind die Listen nur zum Anschauen.
+
 **Lokal mit Speichern in den Ordner:**
 
 ```bash
 uv run scripts/mission_editor.py
 ```
 
-Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://localhost:8001/editor.html>, der nur auf dem eigenen Rechner erreichbar ist, und öffnet den Browser. Neue Missionen landen als `missions/m_NNN.json` und werden in `missions/index.json` eingetragen – danach nur noch committen. Optionen: `--port 9000`, `--no-browser`.
+Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://localhost:8001/editor.html>, der nur auf dem eigenen Rechner erreichbar ist, und öffnet den Browser. Neue Missionen landen als `missions/m_NNN.json` und werden in `missions/index.json` eingetragen, Personen und Orte in `data/` – danach nur noch committen. Optionen: `--port 9000`, `--no-browser`.
 
 **Ohne Skript, z. B. auf GitHub Pages:** `editor.html` funktioniert genauso, speichert aber im Local Storage des Browsers. Das Spiel lädt diese Missionen zusätzlich, sie sind also im selben Browser sofort spielbar, aber nicht für andere. Mit ⬇ lässt sich eine Mission als JSON-Datei herunterladen, um sie später in den Ordner zu übernehmen (Datei nach `missions/` kopieren und in `index.json` eintragen).
 
