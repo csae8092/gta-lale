@@ -120,16 +120,16 @@ Personen und Orte stehen als eigene Objekte in [data/persons.json](data/persons.
 | `location` | Punkt `[X, Y]` auf der Karte |
 | `home_of` | Liste der Personen-IDs, die hier wohnen (kann leer sein). Ihr `home` ist derselbe Punkt wie `location`. |
 
-Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden – am einfachsten in der Missions-Werkstatt (siehe unten). Der Missions-Assistent wählt Personen und Orte noch nicht aus Listen aus: Neue Missionen bekommen weiterhin Text und Koordinaten. Beim Bearbeiten einer Mission bleiben vorhandene Verweise erhalten, solange Anrufer und Punkte nicht geändert werden.
+Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden – am einfachsten in der Missions-Werkstatt (siehe unten). Im Missions-Assistenten werden Personen und Orte aus diesen Listen angetippt; die Mission speichert dann ihre IDs. Wer einen anderen Namen schreibt oder einen Punkt auf der Karte verschiebt, bekommt stattdessen Text bzw. Koordinaten.
 
 ## Missions-Werkstatt (Editor)
 
 Mit dem Editor können Kinder – gemeinsam mit einem Erwachsenen – eigene Missionen bauen. Er fragt Schritt für Schritt:
 
 1. **Was ist passiert?** Ideen zum Antippen (ins Wasser gefallen, Regen, vergessen, Zug, Party, Tier weggelaufen, wehgetan, eingekauft oder eigene Idee)
-2. **Wer braucht Hilfe?** Name antippen oder schreiben
-3. **Wo ist die Person?** und 4. **Wohin soll sie?** Auf der Karte auf eine Straße tippen, dazu einen Ort wählen („beim Badeteich“, „nach Hause“ …)
-5. **Wer ruft dich an?**
+2. **Wer braucht Hilfe?** Eine Person aus [data/persons.json](data/persons.json) antippen oder einen Namen schreiben
+3. **Wo ist die Person?** und 4. **Wohin soll sie?** Einen bekannten Ort antippen (die Karte springt hin, der Text bekommt z. B. „am Bahnhof“) oder auf der Karte auf eine Straße tippen und den Ort selbst benennen („beim Badeteich“, „nach Hause“ …)
+5. **Wer ruft dich an?** Eine Person antippen, „Polizei“, „Feuerwehr“ oder einen Namen schreiben
 6. **Bilder aussuchen:** bis zu drei Emojis
 7. **Fertig!** Vorschau im Handy-Look, Erwachsene können die Texte noch anpassen, dann speichern und mit 🎮 gleich im Spiel ausprobieren.
 

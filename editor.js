@@ -112,11 +112,21 @@
   ];
   const templateById = id => templates.find(template => template.id === id) || templates[templates.length - 1];
 
-  const people = [
+  // Used when data/persons.json could not be loaded.
+  const fallbackPeople = [
     ["Mama", "👩"], ["Papa", "👨"], ["Oma", "👵"], ["Opa", "👴"], ["Hanna", "👧"], ["Ronja", "👧"],
     ["Anton", "👦"], ["Reinhard", "🧔"], ["Yassi", "🧑"], ["Bello", "🐶"], ["Mimi", "🐱"], ["Hoppel", "🐰"]
   ];
-  const callers = ["Mama", "Papa", "Oma", "Opa", "Tante", "Onkel", "Lehrerin", "Trainer", "Nachbarin", "Polizei"];
+  const fallbackCallers = ["Mama", "Papa", "Oma", "Opa", "Tante", "Onkel", "Lehrerin", "Trainer", "Nachbarin"];
+  // Callers that are not people in data/persons.json.
+  const otherCallers = ["Polizei", "Feuerwehr"];
+
+  // [name, emoji, person id or null] for the name chips.
+  function personSuggestions(fallback) {
+    const persons = Entities.all().persons;
+    if (!persons.length) return fallback.map(([name, emoji = ""]) => [name, emoji, null]);
+    return persons.map(person => [Entities.personName(person), person.emoji, person.id]);
+  }
   const startPlaces = ["beim Badeteich", "an der Donau", "am Bahnhof", "beim Sportplatz", "in der Schule", "beim Spielplatz", "beim Friedhof", "beim Wirtshaus", "im Kindergarten", "beim Supermarkt"];
   const endPlaces = ["nach Hause", "zum Badeteich", "zum Bahnhof", "zum Sportplatz", "zur Schule", "zum Spielplatz", "zur Oma", "zum Doktor", "zur Party", "zum Supermarkt"];
   const emojiGroups = [
@@ -146,6 +156,22 @@
   function placePhrase(streetName) {
     if (!streetName) return "";
     return /(gasse|straße|strasse|lände)$/i.test(streetName) ? `in der ${streetName}` : `beim ${streetName}`;
+  }
+
+  // Phrase for a known place: a matching suggestion ("am Bahnhof", "zur Oma"),
+  // otherwise "beim Wirtshaus Flo" / "zu Sebis Haus". Adults can fix it at the end.
+  function placePhraseFor(place, which) {
+    const name = place.name.toLowerCase();
+    if (which === "start" && name === "zuhause") return "zu Hause";
+    const phrases = which === "start" ? startPlaces : endPlaces;
+    const match = phrases.find(phrase => name.includes(phrase.split(" ").pop().toLowerCase()));
+    if (match) return match;
+    // "Omas Haus", "Sebis Haus": no article after the name of a person.
+    const firstWord = place.name.split(" ")[0];
+    const possessive = Entities.all().persons.some(person =>
+      [person.first_name, person.nickname].some(n => n && `${n}s` === firstWord));
+    if (which === "start") return possessive ? `bei ${place.name}` : `beim ${place.name}`;
+    return possessive ? `zu ${place.name}` : `zum ${place.name}`;
   }
 
   // ----- Storage: files via the local server, or this browser -----
@@ -236,8 +262,8 @@
   function newDraft() {
     return {
       editing: null, step: 0, template: null,
-      person: "", who: "", caller: "",
-      start: null, startName: "", end: null, endName: "",
+      person: "", personId: null, who: "", caller: "", callerId: null,
+      start: null, startName: "", startPlaceId: null, end: null, endName: "", endPlaceId: null,
       pictures: [], texts: { title: "", description: "", pickup: "", success: "" }, touched: {}
     };
   }
@@ -276,23 +302,29 @@
 
   const samePoint = (a, b) => Array.isArray(a) && Array.isArray(b) && a[0] === b[0] && a[1] === b[1];
 
-  // References to people and places (data/*.json) are kept as long as the
-  // adult does not change the caller or move a point on the map.
+  // A person id is used as long as the name still belongs to that person
+  // (typing another name makes it free text again).
+  function personRef(id, name) {
+    const person = Entities.person(id);
+    return person && name.trim() === Entities.personName(person) ? id : null;
+  }
+
+  // A place id is used as long as the point was not moved on the map.
+  function placeRef(which) {
+    const id = draft[`${which}PlaceId`];
+    if (typeof id === "string" && samePoint(draft[which], Entities.point(id))) return id;
+    return draft[which].map(value => Math.round(value * 10) / 10);
+  }
+
   function draftToMission() {
-    const refs = draft.editing?.refs || {};
-    const caller = draft.caller.trim();
-    const place = (which, key) => {
-      if (typeof refs[key] === "string" && samePoint(draft[which], Entities.point(refs[key]))) return refs[key];
-      return draft[which].map(value => Math.round(value * 10) / 10);
-    };
     const mission = {
       title: draft.texts.title.trim(),
-      caller: refs.caller !== undefined && caller === Entities.callerName(refs.caller) ? refs.caller : caller,
-      person: refs.person ?? "",
+      caller: personRef(draft.callerId, draft.caller) ?? draft.caller.trim(),
+      person: personRef(draft.personId, draft.person) ?? "",
       picture: draft.pictures.join(" "),
       description: draft.texts.description.trim(),
-      mission_location: place("start", "mission_location"),
-      mission_end: place("end", "mission_end"),
+      mission_location: placeRef("start"),
+      mission_end: placeRef("end"),
       pickup_message: draft.texts.pickup.trim(),
       success_message: draft.texts.success.trim()
     };
@@ -303,14 +335,21 @@
   function missionToDraft(entry) {
     const mission = entry.mission;
     const result = newDraft();
-    result.editing = {
-      key: entry.key, source: entry.source,
-      refs: { caller: mission.caller, person: mission.person, mission_location: mission.mission_location, mission_end: mission.mission_end }
-    };
+    result.editing = { key: entry.key, source: entry.source };
     result.template = "own";
     result.caller = Entities.callerName(mission.caller || "");
-    result.start = Entities.point(mission.mission_location);
-    result.end = Entities.point(mission.mission_end);
+    result.callerId = Entities.person(mission.caller) ? mission.caller : null;
+    const person = Entities.person(mission.person);
+    if (person) {
+      result.person = Entities.personName(person);
+      result.personId = person.id;
+      result.who = person.emoji;
+    }
+    for (const [which, key] of [["start", "mission_location"], ["end", "mission_end"]]) {
+      const point = Entities.point(mission[key]);
+      result[which] = point && [...point];
+      result[`${which}PlaceId`] = Entities.place(mission[key]) ? mission[key] : null;
+    }
     result.pictures = (mission.picture || "").split(/\s+/).filter(Boolean).slice(0, 3);
     result.texts = {
       title: mission.title || "",
@@ -513,15 +552,24 @@
     }, h("span", {}, template.emoji), template.label)));
   }
 
-  // A name field with suggestion chips.
+  // A name field with suggestion chips: [name, emoji, person id or null].
+  // Picking a person remembers the id in draft[`${field}Id`].
   function nameStep(field, suggestions, placeholder, onPick) {
     const input = h("input", {
       class: "text-input", type: "text", maxLength: 24, value: draft[field], placeholder,
       oninput: () => { draft[field] = input.value; refreshTexts(); saveDraft(); markChips(); }
     });
-    const chips = suggestions.map(([name, emoji]) => h("button", {
+    const chips = suggestions.map(([name, emoji, id]) => h("button", {
       class: "chip", type: "button",
-      onclick: () => { draft[field] = name; input.value = name; onPick?.(name, emoji); refreshTexts(); saveDraft(); markChips(); }
+      onclick: () => {
+        draft[field] = name;
+        draft[`${field}Id`] = id ?? null;
+        input.value = name;
+        onPick?.(name, emoji);
+        refreshTexts();
+        saveDraft();
+        markChips();
+      }
     }, emoji ? `${emoji} ${name}` : name));
     const markChips = () => chips.forEach((chip, index) => chip.classList.toggle("selected", suggestions[index][0] === draft[field]));
     markChips();
@@ -529,7 +577,7 @@
   }
 
   function renderPerson() {
-    return nameStep("person", people, "z. B. Oma", (name, emoji) => {
+    return nameStep("person", personSuggestions(fallbackPeople), "z. B. Oma", (name, emoji) => {
       draft.who = emoji;
       const template = templateById(draft.template);
       const slot = template.pictures.indexOf("{who}");
@@ -538,7 +586,7 @@
   }
 
   function renderCaller() {
-    return nameStep("caller", callers.map(name => [name, ""]), "z. B. Mama");
+    return nameStep("caller", [...personSuggestions(fallbackCallers), ...otherCallers.map(name => [name, "", null])], "z. B. Mama");
   }
 
   function renderPlace(which) {
@@ -555,8 +603,39 @@
       onclick: () => { draft[nameKey] = phrase; input.value = phrase; refreshTexts(); saveDraft(); markChips(); }
     }, phrase));
     const markChips = () => chips.forEach(chip => chip.classList.toggle("selected", chip.textContent === draft[nameKey]));
+    const placeKey = `${which}PlaceId`;
+    const currentPlace = () => {
+      const place = Entities.place(draft[placeKey]);
+      return place && samePoint(place.location, draft[which]) ? place : null;
+    };
+    const places = Entities.all().places;
+    const placeChips = places.map(place => h("button", {
+      class: "chip", type: "button",
+      onclick: () => {
+        draft[which] = [...place.location];
+        draft[placeKey] = place.id;
+        if (!draft[nameKey].trim() || draft[`${which}Auto`]) {
+          draft[nameKey] = placePhraseFor(place, which);
+          draft[`${which}Auto`] = true;
+          input.value = draft[nameKey];
+        }
+        refreshTexts();
+        saveDraft();
+        updatePicked();
+        markChips();
+        map.show(place.location);
+      }
+    }, `${place.emoji} ${place.name}`));
+    const markPlaces = () => {
+      const selected = currentPlace();
+      placeChips.forEach((chip, index) => chip.classList.toggle("selected", places[index] === selected));
+    };
     const updatePicked = () => {
-      picked.textContent = draft[which] ? `${which === "start" ? "🙋" : "🏁"} Ort ausgewählt!` : "👆 Tipp auf die Karte, wo es sein soll.";
+      const place = currentPlace();
+      const icon = which === "start" ? "🙋" : "🏁";
+      picked.textContent = place ? `${icon} ${place.emoji} ${place.name} ausgewählt!`
+        : draft[which] ? `${icon} Ort ausgewählt!` : "👆 Tipp auf einen Ort oder auf die Karte.";
+      markPlaces();
     };
     markChips();
     updatePicked();
@@ -569,6 +648,7 @@
       ].filter(Boolean),
       onPick: ({ x, y, street }) => {
         draft[which] = [x, y];
+        draft[placeKey] = null;
         if (!draft[nameKey].trim() || draft[`${which}Auto`]) {
           const guess = which === "end" && !draft[nameKey].trim() ? "" : placePhrase(street);
           if (guess) {
@@ -587,6 +667,7 @@
     return h("div", { class: "map-step" },
       map,
       h("div", {}, picked,
+        places.length ? h("div", { class: "chips" }, placeChips) : null,
         draft.editing ? h("p", { class: "hint" }, "Der Ort steht schon im Text der Mission. Den Text änderst du im letzten Schritt.") : null,
         h("div", { class: "field" }, h("label", { for: input.id }, which === "start" ? "Wie heißt der Ort?" : "Wohin genau?"), input),
         h("div", { class: "chips" }, chips)));
@@ -1152,6 +1233,16 @@
       const rect = canvas.getBoundingClientRect();
       zoom(event.deltaY < 0 ? 1.2 : 1 / 1.2, event.clientX - rect.left, event.clientY - rect.top);
     }, { passive: false });
+
+    // Move the view to a point (e.g. after picking a known place).
+    box.show = point => {
+      view.x = point[0];
+      view.y = point[1];
+      if (!width) return;
+      view.scale = Math.max(view.scale, 1.2);
+      clampView();
+      draw();
+    };
 
     const observer = new ResizeObserver(resize);
     observer.observe(box);
