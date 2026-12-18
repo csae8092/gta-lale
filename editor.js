@@ -325,7 +325,11 @@
 
   // ----- Home: list of missions -----
 
-  async function showHome(message) {
+  const homeTabs = [["missions", "🗺️ Missionen"], ["persons", "🧑 Personen"], ["places", "📍 Orte"]];
+  let homeTab = "missions";
+
+  async function showHome(message, tab = homeTab) {
+    homeTab = tab;
     app.replaceChildren(h("p", { class: "loading" }, "Einen Moment …"));
     try {
       missionList = await store.list();
@@ -333,6 +337,19 @@
       console.error("Missionen konnten nicht geladen werden.", error);
       missionList = [];
     }
+    const children = [];
+    if (message) children.push(h("p", { class: "notice" }, message));
+    children.push(h("div", { class: "home-tabs", role: "tablist" }, homeTabs.map(([id, label]) => h("button", {
+      class: `tab${id === tab ? " selected" : ""}`, type: "button", role: "tab", "aria-selected": String(id === tab),
+      onclick: () => showHome(undefined, id)
+    }, label))));
+    if (tab === "persons") children.push(...personsHome());
+    else if (tab === "places") children.push(...placesHome());
+    else children.push(...missionsHome());
+    app.replaceChildren(...children.filter(Boolean));
+  }
+
+  function missionsHome() {
     const saved = loadDraft();
     const children = [];
     if (store.mode === "browser") {
@@ -341,7 +358,6 @@
         "Damit sie für immer im Spiel landen, mit ⬇ herunterladen – oder den Editor lokal starten: ",
         h("code", {}, "uv run scripts/mission_editor.py")));
     }
-    if (message) children.push(h("p", { class: "notice" }, message));
     if (saved) {
       children.push(h("div", { class: "card draft-banner" },
         h("span", {}, `✏️ Du warst gerade an einer Mission dran${saved.texts.title ? `: „${saved.texts.title}“` : ""}.`),
@@ -353,7 +369,7 @@
       h("button", { class: "big-button green", onclick: startNew }, "➕ Neue Mission")));
     if (!missionList.length) children.push(h("p", { class: "hint" }, "Noch keine Missionen – leg gleich los!"));
     children.push(h("div", { class: "mission-grid" }, missionList.map(missionTile)));
-    app.replaceChildren(...children);
+    return children;
   }
 
   function missionTile(entry) {
@@ -545,7 +561,12 @@
     markChips();
     updatePicked();
     const map = createMap({
-      highlight: which,
+      help: which === "start" ? "🙋 Tipp auf die Straße, wo die Person wartet" : "🏁 Tipp auf die Straße, wo es hingeht",
+      focus: draft[which] || draft.start,
+      markers: () => [
+        draft.start && { point: draft.start, color: "#ff8171", emoji: "🙋", big: which === "start" },
+        draft.end && { point: draft.end, color: "#6cbd8d", emoji: "🏁", big: which === "end" }
+      ].filter(Boolean),
       onPick: ({ x, y, street }) => {
         draft[which] = [x, y];
         if (!draft[nameKey].trim() || draft[`${which}Auto`]) {
@@ -680,6 +701,256 @@
         store.mode === "browser" ? h("button", { class: "big-button plain", type: "button", onclick: () => download(mission) }, "⬇ Herunterladen") : null)));
   }
 
+  // ----- People and places (data/persons.json, data/places.json) -----
+
+  const canEditEntities = () => store.mode === "api";
+
+  function entityNotice() {
+    return canEditEntities() ? null : h("p", { class: "notice" },
+      "Personen und Orte lassen sich nur bearbeiten, wenn der Editor lokal läuft: ",
+      h("code", {}, "uv run scripts/mission_editor.py"));
+  }
+
+  // Titles of the missions that use a person or place, so it is not deleted by accident.
+  const usedIn = test => missionList.filter(({ mission }) => test(mission)).map(({ mission }) => `„${mission.title}“`);
+  const personUses = id => usedIn(mission => mission.caller === id || mission.person === id);
+  const placeUses = id => usedIn(mission => mission.mission_location === id || mission.mission_end === id);
+
+  function uniqueId(name, taken) {
+    const base = name.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30) || "neu";
+    let id = base;
+    for (let n = 2; taken.includes(id); n++) id = `${base}_${n}`;
+    return id;
+  }
+
+  async function saveEntities(persons, places, tab, message, warningElement) {
+    try {
+      const response = await fetch("api/entities", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persons, places })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+      Entities.set(persons, places);
+      showHome(message, tab);
+    } catch (error) {
+      warningElement.textContent = `Speichern hat nicht geklappt: ${error.message}`;
+    }
+  }
+
+  function entityTile(editable, onclick, ...children) {
+    return h(editable ? "button" : "div", {
+      class: "mission-tile", type: editable ? "button" : undefined, onclick: editable ? onclick : undefined,
+      title: editable ? "Bearbeiten" : undefined
+    }, ...children);
+  }
+
+  function personsHome() {
+    const { persons, places } = Entities.all();
+    const editable = canEditEntities();
+    return [
+      entityNotice(),
+      h("div", { class: "home-head" },
+        h("h1", {}, "Personen"),
+        editable ? h("button", { class: "big-button green", type: "button", onclick: () => showPersonForm(null) }, "➕ Neue Person") : null),
+      persons.length ? null : h("p", { class: "hint" }, "Noch keine Personen."),
+      h("div", { class: "mission-grid" }, persons.map(person => {
+        const home = places.find(place => place.home_of.includes(person.id));
+        const fullName = [person.first_name, person.last_name].filter(Boolean).join(" ");
+        return entityTile(editable, () => showPersonForm(person.id),
+          h("span", { class: "pic" }, person.emoji || "🙂"),
+          h("strong", {}, Entities.personName(person)),
+          h("small", {}, Number.isInteger(person.age) ? `${fullName}, ${person.age} Jahre` : fullName),
+          h("small", {}, home ? `${home.emoji} wohnt: ${home.name}` : "🏠 kein Wohnort"));
+      }))
+    ];
+  }
+
+  function placesHome() {
+    const { persons, places } = Entities.all();
+    const editable = canEditEntities();
+    const name = id => {
+      const person = persons.find(item => item.id === id);
+      return person ? `${person.emoji} ${Entities.personName(person)}` : id;
+    };
+    return [
+      entityNotice(),
+      h("div", { class: "home-head" },
+        h("h1", {}, "Orte"),
+        editable ? h("button", { class: "big-button green", type: "button", onclick: () => showPlaceForm(null) }, "➕ Neuer Ort") : null),
+      places.length ? null : h("p", { class: "hint" }, "Noch keine Orte."),
+      h("div", { class: "mission-grid" }, places.map(place => entityTile(editable, () => showPlaceForm(place.id),
+        h("span", { class: "pic" }, place.emoji || "📍"),
+        h("strong", {}, place.name),
+        h("small", {}, place.home_of.length ? `🏠 ${place.home_of.map(name).join(", ")}` : "")))
+      )
+    ];
+  }
+
+  // A text field bound to data[key].
+  function entityField(data, key, label, props = {}) {
+    const input = h("input", {
+      id: `entity-${key}`, class: "text-input", type: "text", maxLength: 40, ...props, value: data[key] ?? "",
+      oninput: () => { data[key] = input.value; }
+    });
+    return { input, element: h("div", { class: "field" }, h("label", { for: input.id }, label), input) };
+  }
+
+  // Emoji field with suggestions from the picker groups.
+  function emojiField(data, groups) {
+    const field = entityField(data, "emoji", "Bild", { maxLength: 16, class: "text-input emoji-input" });
+    const suggestions = emojiGroups.filter(([name]) => groups.includes(name)).flatMap(([, list]) => list);
+    const grid = h("div", { class: "emoji-grid small" }, suggestions.map(emoji => h("button", {
+      type: "button", "aria-label": emoji,
+      onclick: () => { data.emoji = emoji; field.input.value = emoji; }
+    }, emoji)));
+    return h("div", {}, field.element, grid);
+  }
+
+  // Chips where one (single) or several (multiple) can be selected.
+  function choiceChips(options, selected, multiple, onChange) {
+    let current = multiple ? new Set(selected) : selected;
+    const chips = options.map(([value, label]) => h("button", {
+      class: "chip", type: "button",
+      onclick: () => {
+        if (multiple) current.has(value) ? current.delete(value) : current.add(value);
+        else current = value;
+        mark();
+        onChange(multiple ? [...current] : current);
+      }
+    }, label));
+    const mark = () => chips.forEach((chip, index) => chip.classList.toggle("selected",
+      multiple ? current.has(options[index][0]) : options[index][0] === current));
+    mark();
+    return h("div", { class: "chips" }, chips);
+  }
+
+  function entityCard(title, tab, content, onSave, deleteButton, warningElement) {
+    app.replaceChildren(h("section", { class: "card" },
+      h("div", { class: "wizard-top" },
+        h("h2", {}, title),
+        h("button", { class: "icon-button close", type: "button", title: "Zur Übersicht", "aria-label": "Zur Übersicht", onclick: () => showHome(undefined, tab) }, "🏠")),
+      content,
+      warningElement,
+      h("div", { class: "wizard-nav" },
+        h("button", { class: "big-button plain", type: "button", onclick: () => showHome(undefined, tab) }, "⬅ Abbrechen"),
+        h("div", { class: "nav-right" }, deleteButton,
+          h("button", { class: "big-button green", type: "button", onclick: onSave }, "💾 Speichern")))));
+    window.scrollTo({ top: 0 });
+  }
+
+  // Delete button, or a hint why it cannot be deleted.
+  function deleteControl(uses, what, onDelete) {
+    if (uses.length) {
+      return h("span", { class: "used-hint" }, `🔒 ${what} kommt in ${uses.length === 1 ? "einer Mission" : `${uses.length} Missionen`} vor: ${uses.join(", ")}`);
+    }
+    return h("button", { class: "big-button danger", type: "button", onclick: onDelete }, "🗑 Löschen");
+  }
+
+  function showPersonForm(id) {
+    const { persons, places } = Entities.all();
+    const existing = persons.find(person => person.id === id) || null;
+    const data = { first_name: "", last_name: "", nickname: "", emoji: "", ...existing, age: existing?.age ?? "" };
+    let homeId = places.find(place => place.home_of.includes(id))?.id ?? "";
+    const warningElement = h("p", { class: "warning", role: "alert" });
+    const without = personId => places.map(place => ({ ...place, home_of: place.home_of.filter(other => other !== personId) }));
+
+    const save = () => {
+      const firstName = data.first_name.trim();
+      const nickname = data.nickname.trim();
+      const emoji = data.emoji.trim();
+      const ageText = String(data.age).trim();
+      const age = ageText === "" ? null : Number(ageText);
+      if (!firstName) return void (warningElement.textContent = "Wie heißt die Person mit Vornamen?");
+      if (!emoji) return void (warningElement.textContent = "Such ein Bild für die Person aus!");
+      if (age !== null && !(Number.isInteger(age) && age >= 0 && age <= 150)) return void (warningElement.textContent = "Das Alter muss eine Zahl von 0 bis 150 sein.");
+      const personId = existing?.id ?? uniqueId(nickname || firstName, persons.map(person => person.id));
+      const home = places.find(place => place.id === homeId) || null;
+      const person = { id: personId, first_name: firstName, last_name: data.last_name.trim() };
+      if (nickname) person.nickname = nickname;
+      Object.assign(person, { age, emoji, home: home ? home.location : null });
+      const newPersons = existing ? persons.map(item => item.id === personId ? person : item) : [...persons, person];
+      const newPlaces = without(personId).map(place => place.id === homeId ? { ...place, home_of: [...place.home_of, personId] } : place);
+      saveEntities(newPersons, newPlaces, "persons", `✅ ${person.emoji} ${Entities.personName(person)} gespeichert.`, warningElement);
+    };
+
+    const remove = () => {
+      if (!confirm(`${Entities.personName(existing)} wirklich löschen?`)) return;
+      saveEntities(persons.filter(person => person.id !== id), without(id), "persons", "🗑 Person gelöscht.", warningElement);
+    };
+
+    const content = h("div", { class: "entity-form" },
+      h("div", {},
+        entityField(data, "first_name", "Vorname").element,
+        entityField(data, "last_name", "Nachname").element,
+        entityField(data, "nickname", "So heißt die Person im Spiel (z. B. Mama, Opa) – leer lassen für den Vornamen").element,
+        entityField(data, "age", "Alter", { type: "number", min: 0, max: 150, inputMode: "numeric" }).element,
+        h("div", { class: "field" }, h("label", {}, "Wohnt bei"),
+          choiceChips([["", "🚫 kein Wohnort"], ...places.map(place => [place.id, `${place.emoji} ${place.name}`])], homeId, false, value => { homeId = value; }))),
+      emojiField(data, ["Menschen", "Tiere"]));
+    entityCard(existing ? `${existing.emoji} ${Entities.personName(existing)} bearbeiten` : "Neue Person", "persons", content, save,
+      existing ? deleteControl(personUses(id), "Diese Person", remove) : null, warningElement);
+  }
+
+  function showPlaceForm(id) {
+    const { persons, places } = Entities.all();
+    const existing = places.find(place => place.id === id) || null;
+    const data = { name: "", emoji: "", ...existing };
+    let location = existing?.location ?? null;
+    let residents = existing ? [...existing.home_of] : [];
+    const warningElement = h("p", { class: "warning", role: "alert" });
+    const picked = h("p", { class: "picked" });
+    const updatePicked = () => { picked.textContent = location ? "📍 Ort ausgewählt!" : "👆 Tipp auf die Karte, wo der Ort ist."; };
+    updatePicked();
+
+    // Residents of this place get its location as home; former residents have no home any more.
+    const withResidents = (point, list) => persons.map(person => {
+      if (list.includes(person.id)) return { ...person, home: point };
+      if (existing?.home_of.includes(person.id)) return { ...person, home: null };
+      return person;
+    });
+
+    const save = () => {
+      const name = data.name.trim();
+      const emoji = data.emoji.trim();
+      if (!name) return void (warningElement.textContent = "Wie heißt der Ort?");
+      if (!emoji) return void (warningElement.textContent = "Such ein Bild für den Ort aus!");
+      if (!location) return void (warningElement.textContent = "Tipp auf die Karte, wo der Ort ist!");
+      const placeId = existing?.id ?? uniqueId(name, places.map(place => place.id));
+      const point = location.map(value => Math.round(value * 10) / 10);
+      const place = { id: placeId, name, emoji, location: point, home_of: residents };
+      const others = places.filter(item => item.id !== placeId)
+        .map(item => ({ ...item, home_of: item.home_of.filter(personId => !residents.includes(personId)) }));
+      const newPlaces = existing ? places.map(item => item.id === placeId ? place : others.find(other => other.id === item.id)) : [...others, place];
+      saveEntities(withResidents(point, residents), newPlaces, "places", `✅ ${emoji} ${name} gespeichert.`, warningElement);
+    };
+
+    const remove = () => {
+      if (!confirm(`${existing.name} wirklich löschen?`)) return;
+      saveEntities(withResidents(null, []), places.filter(place => place.id !== id), "places", "🗑 Ort gelöscht.", warningElement);
+    };
+
+    const map = createMap({
+      help: "📍 Tipp auf die Straße, wo der Ort ist",
+      focus: location,
+      markers: () => location ? [{ point: location, color: "#ffd45e", emoji: data.emoji.trim() || "📍", big: true }] : [],
+      onPick: ({ x, y }) => { location = [x, y]; updatePicked(); }
+    });
+    const content = h("div", { class: "map-step" },
+      map,
+      h("div", {},
+        picked,
+        entityField(data, "name", "Name des Orts").element,
+        h("div", { class: "field" }, h("label", {}, "Wer wohnt hier?"),
+          choiceChips(persons.map(person => [person.id, `${person.emoji} ${Entities.personName(person)}`]), residents, true, value => { residents = value; }),
+          h("p", { class: "hint" }, "Wer schon woanders wohnt, zieht hierher um.")),
+        emojiField(data, ["Orte", "Dinge"])));
+    entityCard(existing ? `${existing.emoji} ${existing.name} bearbeiten` : "Neuer Ort", "places", content, save,
+      existing ? deleteControl(placeUses(id), "Dieser Ort", remove) : null, warningElement);
+  }
+
   // ----- Map picker -----
 
   const roadSegments = [];
@@ -718,10 +989,11 @@
   };
   const roofs = ["#f39983", "#f6bb85", "#f5d385", "#e99191", "#d8a5c9", "#a9cddd"];
 
-  function createMap({ highlight, onPick }) {
+  // markers(): [{ point, color, emoji, big }], drawn on top.
+  function createMap({ help, focus, markers, onPick }) {
     const canvas = h("canvas", { "aria-label": "Karte von Langenlebarn: tippe auf eine Straße" });
     const box = h("div", { class: "map-box" }, canvas,
-      h("div", { class: "map-help" }, highlight === "start" ? "🙋 Tipp auf die Straße, wo die Person wartet" : "🏁 Tipp auf die Straße, wo es hingeht"),
+      h("div", { class: "map-help" }, help),
       h("div", { class: "map-zoom" },
         h("button", { type: "button", "aria-label": "Herauszoomen", onclick: () => zoom(1 / 1.4) }, "−"),
         h("button", { type: "button", "aria-label": "Hineinzoomen", onclick: () => zoom(1.4) }, "+")));
@@ -730,7 +1002,6 @@
     let width = 0;
     let height = 0;
 
-    const focus = draft[highlight] || draft.start;
     if (focus) {
       view.x = focus[0];
       view.y = focus[1];
@@ -812,8 +1083,7 @@
           ctx.fill();
         }
       }
-      if (draft.start) marker(draft.start, "#ff8171", "🙋", highlight === "start");
-      if (draft.end) marker(draft.end, "#6cbd8d", "🏁", highlight === "end");
+      for (const item of markers()) marker(item.point, item.color, item.emoji, item.big);
     }
 
     function clampView() {

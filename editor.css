@@ -128,3 +128,16 @@ details.adult summary{font-weight:900;cursor:pointer}
 
 @media(max-width:820px){.map-step,.finish{grid-template-columns:1fr}.phone{width:100%;max-width:360px}h2{font-size:25px}.brand-name small{display:none}}
 @media(max-width:560px){.topbar{flex-wrap:wrap}.storage-badge{order:3;margin-left:0}.choice-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* People and places */
+.home-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.home-tabs .tab{font-size:18px;padding:10px 16px;box-shadow:2px 3px 0 #395c70}
+.entity-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.emoji-input{font-size:34px;width:120px;text-align:center}
+.emoji-grid.small{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.emoji-grid.small button{font-size:28px;height:48px}
+.nav-right{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px}
+.big-button.danger{background:#e8645c;color:#fff}
+.big-button.danger:hover{background:#d4524b}
+.used-hint{font-size:13px;font-weight:800;color:#5a8495;max-width:360px}
+@media(max-width:820px){.entity-form{grid-template-columns:1fr}}
