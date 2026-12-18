@@ -24,7 +24,7 @@
     }
     for (const child of children.flat()) {
       if (child === null || child === undefined || child === false) continue;
-      element.append(child instanceof Node ? child : String(child));
+      element.append(...(child instanceof Node ? [child] : Pictures.nodes(child)));
     }
     return element;
   }
@@ -130,7 +130,7 @@
   const startPlaces = ["beim Badeteich", "an der Donau", "am Bahnhof", "beim Sportplatz", "in der Schule", "beim Spielplatz", "beim Friedhof", "beim Wirtshaus", "im Kindergarten", "beim Supermarkt"];
   const endPlaces = ["nach Hause", "zum Badeteich", "zum Bahnhof", "zum Sportplatz", "zur Schule", "zum Spielplatz", "zur Oma", "zum Doktor", "zur Party", "zum Supermarkt"];
   const emojiGroups = [
-    ["Menschen", "👩 👨 👵 👴 👧 👦 👶 🧔 🧑 👮 👩‍🚒 👨‍🍳 🧙 🤴 👸 🦸"],
+    ["Menschen", "👩 👨 👵 👴 👧 👦 👶 🧔 🧑 👮 👩‍🚒 👨‍🍳 :trainer: 🧙 🤴 👸 🦸"],
     ["Tiere", "🐶 🐱 🐰 🐹 🐭 🐻 🐼 🦊 🐸 🐢 🐟 🦆 🐴 🐮 🐷 🦄"],
     ["Orte", "🏠 🏫 🏥 🏪 ⛪ 🏰 🎡 🏟️ 🌳 🌊 🏖️ ⛺ 🚉 🍦 🏊 🎪"],
     ["Wetter", "☀️ 🌧️ ⛈️ ❄️ 🌈 💨 🌙 ⭐ ☂️ 🔥 💧 🌪️"],
@@ -633,8 +633,8 @@
     const updatePicked = () => {
       const place = currentPlace();
       const icon = which === "start" ? "🙋" : "🏁";
-      picked.textContent = place ? `${icon} ${place.emoji} ${place.name} ausgewählt!`
-        : draft[which] ? `${icon} Ort ausgewählt!` : "👆 Tipp auf einen Ort oder auf die Karte.";
+      Pictures.fill(picked, place ? `${icon} ${place.emoji} ${place.name} ausgewählt!`
+        : draft[which] ? `${icon} Ort ausgewählt!` : "👆 Tipp auf einen Ort oder auf die Karte.");
       markPlaces();
     };
     markChips();
@@ -680,7 +680,7 @@
       return h("button", {
         class: `slot${emoji ? " filled" : ""}`, type: "button",
         title: emoji ? "Antippen zum Entfernen" : "Leer",
-        "aria-label": emoji ? `Bild ${emoji} entfernen` : "Leerer Platz",
+        "aria-label": emoji ? `Bild ${Pictures.label(emoji)} entfernen` : "Leerer Platz",
         onclick: () => { if (emoji) { draft.pictures.splice(index, 1); saveDraft(); drawSlots(); } }
       }, emoji || "");
     }));
@@ -694,7 +694,7 @@
     const drawGrid = () => {
       tabs.forEach((tab, index) => tab.classList.toggle("selected", index === current));
       grid.replaceChildren(...emojiGroups[current][1].map(emoji => h("button", {
-        type: "button", "aria-label": emoji,
+        type: "button", "aria-label": Pictures.label(emoji),
         onclick: () => {
           if (draft.pictures.length >= 3) draft.pictures.shift();
           draft.pictures.push(emoji);
@@ -882,10 +882,15 @@
   // Emoji field with suggestions from the picker groups.
   function emojiField(data, groups) {
     const field = entityField(data, "emoji", "Bild", { maxLength: 16, class: "text-input emoji-input" });
+    const preview = h("span", { class: "emoji-preview", "aria-hidden": "true" });
+    const showPreview = () => Pictures.fill(preview, Pictures.tokens().includes(data.emoji?.trim()) ? data.emoji : "");
+    field.input.addEventListener("input", showPreview);
+    field.element.append(preview);
+    showPreview();
     const suggestions = emojiGroups.filter(([name]) => groups.includes(name)).flatMap(([, list]) => list);
     const grid = h("div", { class: "emoji-grid small" }, suggestions.map(emoji => h("button", {
-      type: "button", "aria-label": emoji,
-      onclick: () => { data.emoji = emoji; field.input.value = emoji; }
+      type: "button", "aria-label": Pictures.label(emoji),
+      onclick: () => { data.emoji = emoji; field.input.value = emoji; showPreview(); }
     }, emoji)));
     return h("div", {}, field.element, grid);
   }

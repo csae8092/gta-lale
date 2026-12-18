@@ -141,3 +141,5 @@ details.adult summary{font-weight:900;cursor:pointer}
 .big-button.danger:hover{background:#d4524b}
 .used-hint{font-size:13px;font-weight:800;color:#5a8495;max-width:360px}
 @media(max-width:820px){.entity-form{grid-template-columns:1fr}}
+.custom-emoji{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain}
+.emoji-preview{font-size:34px;margin-left:10px}.emoji-preview:empty{display:none}

@@ -1106,9 +1106,9 @@
   function showOffer() {
     const caller = Entities.callerName(offeredMission.caller ?? "Unbekannte Nummer");
     phoneCaller.textContent = caller;
-    phonePicture.textContent = offeredMission.picture ?? "📞";
-    phoneAvatar.textContent = Entities.callerEmoji(offeredMission.caller) ??
-      ((offeredMission.caller ?? "?").trim().charAt(0).toUpperCase() || "?");
+    Pictures.fill(phonePicture, offeredMission.picture ?? "📞");
+    Pictures.fill(phoneAvatar, Entities.callerEmoji(offeredMission.caller) ??
+      ((offeredMission.caller ?? "?").trim().charAt(0).toUpperCase() || "?"));
     phoneTitle.textContent = offeredMission.title;
     phoneGreeting.textContent = fillName(offeredMission.greeting ?? "Hey {name}!");
     phoneText.textContent = fillName(offeredMission.description);
@@ -1162,7 +1162,7 @@
     phoneMessageTitle.textContent = `Mission geschafft: ${data.title}`;
     phoneMessageText.textContent = fillName(data.success_message ?? "Danke, {name}! Mission erfüllt.");
     phoneMessageTime.textContent = `⏱ ${seconds.toFixed(1).replace(".", ",")} Sekunden`;
-    document.getElementById("phone-message-picture").textContent = data.picture ? `🏆 ${data.picture}` : "🏆";
+    Pictures.fill(document.getElementById("phone-message-picture"), data.picture ? `🏆 ${data.picture}` : "🏆");
     showPhone("message");
     phoneTimer = setTimeout(hangUp, 15000);
   }

@@ -198,3 +198,4 @@ body{background:radial-gradient(circle at 25px 25px,#fff9 2px,transparent 3px) 0
 @media(max-width:1100px){.header-greeting{display:none}.editor-link{margin-left:0}}
 @media(max-width:650px){.header-right{max-width:none}.editor-link{padding:6px 10px;font-size:11px}}
 @media(max-width:380px){.editor-link-text{display:none}.editor-link{font-size:18px;padding:4px 8px}}
+.custom-emoji{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain}
