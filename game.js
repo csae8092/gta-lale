@@ -20,6 +20,9 @@
   const briefStart = document.getElementById("brief-start");
   const toast = document.getElementById("toast");
   const soundToggle = document.getElementById("sound-toggle");
+  const soundMenu = document.getElementById("sound-menu");
+  const sfxSlider = document.getElementById("sfx-volume");
+  const musicSlider = document.getElementById("music-volume");
   const easyToggle = document.getElementById("easy-toggle");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
@@ -108,11 +111,6 @@
   // What the dialog button does next: "start" the briefed mission or brief the "next" one.
   let briefAction = "start";
   const arrivalRadius = 25;
-  let soundEnabled = true;
-  let audioContext;
-  let masterGain;
-  let engineOscillator;
-  let engineGain;
   let easyMode = false;
   try {
     easyMode = localStorage.getItem("easyMode") === "1";
@@ -1058,7 +1056,7 @@
     missionPhase = "done";
     car.velocity = 0;
     updateMissionCard();
-    playPickupSound();
+    GameAudio.success();
     briefKicker.textContent = "MISSION GESCHAFFT";
     briefTitle.textContent = `Bravo, ${playerName}!`;
     briefGreeting.textContent = fillName(mission.data.success_message ?? "Mission erfüllt!");
@@ -1085,6 +1083,7 @@
     event.preventDefault();
     const name = nameInput.value.trim();
     if (!name) return;
+    startAudio();
     playerName = name;
     document.getElementById("intro-name").textContent = name;
     try {
@@ -1110,70 +1109,50 @@
     updateMissionCard();
   });
 
-  function updateSoundToggle() {
-    soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
-    soundToggle.setAttribute("aria-label", soundEnabled ? "Ton ausschalten" : "Ton einschalten");
-    soundToggle.setAttribute("title", soundEnabled ? "Ton ausschalten" : "Ton einschalten");
-    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  // ----- Sound -----
+
+  function loadVolume(key, fallback) {
+    try {
+      const value = Number(localStorage.getItem(key));
+      return localStorage.getItem(key) !== null && value >= 0 && value <= 100 ? value : fallback;
+    } catch (error) {
+      console.warn("Lautstärke konnte nicht gelesen werden.", error);
+      return fallback;
+    }
   }
 
+  function updateVolumes() {
+    const sfx = Number(sfxSlider.value);
+    const music = Number(musicSlider.value);
+    GameAudio.setVolumes({ sfx: sfx / 100, music: music / 100 });
+    for (const slider of [sfxSlider, musicSlider]) {
+      document.querySelector(`output[for="${slider.id}"]`).textContent = `${slider.value} %`;
+    }
+    soundToggle.textContent = sfx || music ? "🔊" : "🔇";
+    try {
+      localStorage.setItem("sfxVolume", String(sfx));
+      localStorage.setItem("musicVolume", String(music));
+    } catch (error) {
+      console.warn("Lautstärke konnte nicht gespeichert werden.", error);
+    }
+  }
+
+  function setSoundMenu(open) {
+    soundMenu.hidden = !open;
+    soundToggle.setAttribute("aria-expanded", String(open));
+    soundToggle.setAttribute("aria-label", open ? "Tonmenü schließen" : "Tonmenü öffnen");
+    soundToggle.setAttribute("title", open ? "Tonmenü schließen" : "Lautstärke einstellen");
+  }
+
+  let audioWarningShown = false;
   function startAudio() {
-    if (!soundEnabled) return;
-    if (!window.AudioContext) {
-      soundEnabled = false;
-      soundToggle.disabled = true;
-      updateSoundToggle();
-      notify("Audio wird von diesem Browser nicht unterstützt.");
-      return;
-    }
-    if (!audioContext) {
-      audioContext = new window.AudioContext();
-      masterGain = audioContext.createGain();
-      masterGain.gain.value = 1;
-      masterGain.connect(audioContext.destination);
-
-      const filter = audioContext.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 420;
-      engineOscillator = audioContext.createOscillator();
-      engineOscillator.type = "sawtooth";
-      engineOscillator.frequency.value = 48;
-      engineGain = audioContext.createGain();
-      engineGain.gain.value = 0.0001;
-      engineOscillator.connect(filter);
-      filter.connect(engineGain);
-      engineGain.connect(masterGain);
-      engineOscillator.start();
-    }
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => notify("Der Ton konnte nicht gestartet werden."));
-    }
+    if (GameAudio.start() || audioWarningShown) return;
+    audioWarningShown = true;
+    notify("Audio wird von diesem Browser nicht unterstützt.");
   }
 
-  function updateEngineSound() {
-    if (!soundEnabled || !audioContext || !engineOscillator || !engineGain) return;
-    const speed = Math.abs(car.velocity);
-    engineOscillator.frequency.value = 48 + speed * 2;
-    engineGain.gain.setTargetAtTime(speed > 0.5 ? Math.min(0.08, 0.02 + speed * 0.001) : 0.0001, audioContext.currentTime, 0.08);
-  }
-
-  function playPickupSound() {
-    if (!soundEnabled || !audioContext) return;
-    [523.25, 659.25, 783.99].forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const startAt = audioContext.currentTime + index * 0.09;
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.2);
-      oscillator.connect(gain);
-      gain.connect(masterGain);
-      oscillator.start(startAt);
-      oscillator.stop(startAt + 0.21);
-    });
-  }
+  const updateEngineSound = () => GameAudio.engine(Math.abs(car.velocity), dialog.hidden && keys.up);
+  const playPickupSound = () => GameAudio.pickup();
 
   function updateFreeDriving(dt) {
     const steering = Number(keys.right) - Number(keys.left);
@@ -1236,7 +1215,7 @@
 
   const keyMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
   window.addEventListener("keydown", event => {
-    if (!dialog.hidden) return;
+    if (!dialog.hidden || event.target instanceof HTMLInputElement) return;
     if (event.key === "1" || event.key === "2") {
       event.preventDefault();
       if (!event.repeat) setZoom(zoomLevel + (event.key === "1" ? 1 : -1));
@@ -1258,11 +1237,23 @@
   });
   window.addEventListener("blur", () => Object.keys(keys).forEach(key => { keys[key] = false; }));
   soundToggle.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    updateSoundToggle();
     startAudio();
-    if (masterGain && audioContext) {
-      masterGain.gain.setTargetAtTime(soundEnabled ? 1 : 0, audioContext.currentTime, 0.04);
+    setSoundMenu(soundMenu.hidden);
+  });
+  sfxSlider.addEventListener("input", updateVolumes);
+  musicSlider.addEventListener("input", updateVolumes);
+  // A sample sound lets the player hear the effects volume.
+  sfxSlider.addEventListener("change", () => {
+    startAudio();
+    playPickupSound();
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!soundMenu.hidden && !soundMenu.contains(event.target) && !soundToggle.contains(event.target)) setSoundMenu(false);
+  });
+  soundMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      setSoundMenu(false);
+      soundToggle.focus();
     }
   });
   function updateEasyToggle() {
@@ -1341,6 +1332,9 @@
   });
   window.addEventListener("resize", resize);
   updateEasyToggle();
+  sfxSlider.value = loadVolume("sfxVolume", 80);
+  musicSlider.value = loadVolume("musicVolume", 40);
+  updateVolumes();
   try {
     nameInput.value = localStorage.getItem("playerName") || "";
   } catch (error) {

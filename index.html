@@ -31,7 +31,14 @@
         <div class="map-label map-label-top"><span class="live-dot"></span> HALLO, LANGENLEBARN!</div>
         <button id="reset" class="reset-button" type="button" aria-label="Zurück zum Startpunkt" title="Zurück zum Start">↻</button>
         <button id="easy-toggle" class="easy-toggle" type="button" aria-label="Leichtes Fahren einschalten" aria-pressed="false" title="Leichtes Fahren einschalten">Leicht</button>
-        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Ton ausschalten" aria-pressed="true" title="Ton ausschalten">🔊</button>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Tonmenü öffnen" aria-expanded="false" aria-controls="sound-menu" title="Lautstärke einstellen">🔊</button>
+        <div id="sound-menu" class="sound-menu" role="group" aria-label="Lautstärke" hidden>
+          <div class="sound-menu-title">LAUTSTÄRKE <span>♪</span></div>
+          <label for="sfx-volume">Geräusche <output for="sfx-volume">80 %</output></label>
+          <input id="sfx-volume" type="range" min="0" max="100" step="5" value="80">
+          <label for="music-volume">Musik <output for="music-volume">40 %</output></label>
+          <input id="music-volume" type="range" min="0" max="100" step="5" value="40">
+        </div>
 
         <aside class="intro-card is-collapsed">
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="intro-content" aria-label="Anleitung öffnen" data-menu-name="Anleitung">Anleitung öffnen</button>
@@ -108,6 +115,7 @@
     </main>
   </div>
   <script src="map-data.js"></script>
+  <script src="audio.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
