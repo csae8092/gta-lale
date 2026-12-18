@@ -23,7 +23,7 @@ Eine kleine Spritztour durch Langenlebarn: ein Fahrspiel im Browser, in dem du M
 | Herauszoomen | 2 oder Mausrad | − |
 | Zurück zum Startpunkt der Mission | – | ↻ (Missionsfortschritt und abgeholte Kinder bleiben erhalten) |
 | Leichtes Fahren ein/aus | – | Leicht |
-| Ton ein/aus | – | 🔊 |
+| Lautstärke von Geräuschen und Musik | – | 🔊 |
 | XY-Koordinaten kopieren | Rechtsklick auf die Karte | – |
 
 Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und über ihre Schaltflächen wieder öffnen.
@@ -38,7 +38,7 @@ Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und 
 
 ### Ton
 
-Beim Fahren hörst du den Motor, beim Abholen und beim Erfüllen einer Mission einen kurzen Klang. Die Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
+Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
 
 ## Lokal starten
 
@@ -86,7 +86,8 @@ In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten 
 | Datei | Inhalt |
 | --- | --- |
 | [index.html](index.html) | Seitenaufbau, Menüs, Schaltflächen und Touch-Steuerung |
-| [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Missionen, Kinder, Zeichnen, Übersichtskarte, Ton, Eingaben |
+| [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Missionen, Kinder, Zeichnen, Übersichtskarte, Lautstärke-Menü, Eingaben |
+| [audio.js](audio.js) | Motor, Klangeffekte und Hintergrundmusik (Web Audio API) |
 | [missions/](missions/) | Missionen als JSON, aufgelistet in `missions/index.json` |
 | [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
 | [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |

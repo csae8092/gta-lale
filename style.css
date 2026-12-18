@@ -137,3 +137,12 @@ body{background:radial-gradient(circle at 25px 25px,#fff9 2px,transparent 3px) 0
 .dialog-button:focus-visible{outline:3px solid #e4775d;outline-offset:2px}
 .dialog-button:disabled{opacity:.6;cursor:default}
 @media(max-width:650px){.dialog-panel{padding:16px 18px 18px}.dialog-panel h2{font-size:24px}.dialog-panel p{font-size:13px}}
+.sound-menu{position:absolute;top:76px;right:62px;z-index:4;width:230px;padding:14px 16px 16px;background:#fffdf1;border:2.5px solid #395c70;border-radius:18px;box-shadow:4px 5px 0 #395c70}
+.sound-menu[hidden]{display:none}
+.sound-menu-title{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.7px;color:#d96779;margin-bottom:8px}
+.sound-menu-title span{color:#f5ba40;font-size:15px;line-height:1}
+.sound-menu label{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#294c62;margin-top:8px}
+.sound-menu output{font-size:12px;color:#5a8495}
+.sound-menu input[type=range]{width:100%;margin:6px 0 0;accent-color:#ee746d;cursor:pointer}
+.sound-menu input[type=range]:focus-visible{outline:3px solid #e4775d;outline-offset:2px}
+@media(max-width:650px){.sound-menu{top:62px;right:12px}}
