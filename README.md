@@ -65,11 +65,12 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 ```json
 {
     "title": "Reinhard ist ins Wasser gefallen",
-    "caller": "Reinhards Angelkollege",
+    "caller": "sebi",
+    "person": "reinhard",
     "picture": "🎣 💦 🥶",
     "description": "Reinhard war beim Fischen an der Donaulände und ist ins Wasser geplumpst! …",
-    "mission_location": [262.3, 681.9],
-    "mission_end": [924.4, 539.9],
+    "mission_location": "donaulaende",
+    "mission_end": "reinhards_haus",
     "pickup_message": "Brrr! Reinhard tropft dir den ganzen Sitz voll. Ab nach Hause!",
     "success_message": "Super, {name}! Reinhard sitzt schon in der warmen Badewanne."
 }
@@ -78,17 +79,48 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 | Feld | Pflicht | Bedeutung |
 | --- | --- | --- |
 | `title` | ja | Überschrift der Mission |
-| `caller` | nein | Wer anruft, Standard: „Unbekannte Nummer“ |
+| `caller` | nein | Wer anruft: eine Personen-ID (z. B. `"sebi"`, im Handy steht dann „Sebi“ mit ihrem Emoji) oder freier Text (z. B. `"Polizei"`). Standard: „Unbekannte Nummer“ |
+| `person` | nein | Personen-ID der Person, die abgeholt wird |
 | `picture` | nein | Ein paar Emojis als Bild zur Mission, z. B. `"🎣 💦 🥶"` |
 | `description` | ja | Auftrag, steht im Handy nach der Begrüßung |
-| `mission_location` | ja | Abholort (X, Y) |
-| `mission_end` | ja | Ziel (X, Y) |
+| `mission_location` | ja | Abholort: eine Orts-ID (z. B. `"bahnhof"`) oder ein Punkt `[X, Y]` |
+| `mission_end` | ja | Ziel: eine Orts-ID oder ein Punkt `[X, Y]` |
 | `greeting` | nein | Begrüßung, Standard: `Hey {name}!` |
 | `pickup_message` | nein | Meldung beim Abholen |
 | `success_message` | nein | Nachricht aufs Handy, wenn die Mission geschafft ist |
-| `start` | nein | Wird nicht mehr verwendet: Missionen beginnen dort, wo du gerade fährst. |
 
 In allen Texten wird `{name}` durch den Namen des Spielers ersetzt. Koordinaten bekommst du per Rechtsklick auf die Karte; das Spiel setzt die Punkte automatisch auf die nächstgelegene Straße. Ungültige Missionsdateien werden übersprungen und in der Browser-Konsole gemeldet.
+
+## Personen und Orte
+
+Personen und Orte stehen als eigene Objekte in [data/persons.json](data/persons.json) und [data/places.json](data/places.json); Missionen verweisen über ihre `id` darauf. Spiel und Editor lesen beide Dateien über [entities.js](entities.js).
+
+```json
+{ "id": "mama", "first_name": "Sabine", "last_name": "Huber", "nickname": "Mama", "age": 42, "emoji": "👩", "home": [982.3, 1062.6] }
+```
+
+| Feld (Person) | Bedeutung |
+| --- | --- |
+| `id` | Eindeutiger Schlüssel, z. B. `"mama"` |
+| `first_name`, `last_name` | Vorname, Nachname |
+| `nickname` | Optional: so heißt die Person im Spiel („Mama“, „Wirt Flo“); sonst wird der Vorname angezeigt |
+| `age` | Alter |
+| `emoji` | Bild der Person, z. B. im Handy als Anrufer |
+| `home` | Wohnadresse als Punkt `[X, Y]`, oder `null` (wohnt nicht in Langenlebarn) |
+
+```json
+{ "id": "zuhause", "name": "Zuhause", "emoji": "🏠", "location": [982.3, 1062.6], "home_of": ["mama", "papa", "hanna"] }
+```
+
+| Feld (Ort) | Bedeutung |
+| --- | --- |
+| `id` | Eindeutiger Schlüssel, z. B. `"bahnhof"` |
+| `name` | Name des Orts |
+| `emoji` | Bild des Orts |
+| `location` | Punkt `[X, Y]` auf der Karte |
+| `home_of` | Liste der Personen-IDs, die hier wohnen (kann leer sein). Ihr `home` ist derselbe Punkt wie `location`. |
+
+Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden. Der Editor wählt Personen und Orte noch nicht aus Listen aus: Neue Missionen bekommen weiterhin Text und Koordinaten. Beim Bearbeiten bleiben vorhandene Verweise erhalten, solange Anrufer und Punkte nicht geändert werden.
 
 ## Missions-Werkstatt (Editor)
 
@@ -123,6 +155,8 @@ Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://loca
 | [game.js](game.js) | Spiellogik: Straßengraph, Fahrphysik, Missionen, Kinder, Zeichnen, Übersichtskarte, Lautstärke-Menü, Eingaben |
 | [audio.js](audio.js) | Motor, Klangeffekte und Hintergrundmusik (Web Audio API) |
 | [missions/](missions/) | Missionen als JSON, aufgelistet in `missions/index.json` |
+| [data/](data/) | Personen (`persons.json`) und Orte (`places.json`) |
+| [entities.js](entities.js) | Lädt Personen und Orte und löst die Verweise in den Missionen auf (Spiel und Editor) |
 | [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
 | [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |
 | [editor.html](editor.html), [editor.js](editor.js), [editor.css](editor.css) | Missions-Werkstatt (Editor für Kinder) |

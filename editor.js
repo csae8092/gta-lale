@@ -274,14 +274,25 @@
     }
   }
 
+  const samePoint = (a, b) => Array.isArray(a) && Array.isArray(b) && a[0] === b[0] && a[1] === b[1];
+
+  // References to people and places (data/*.json) are kept as long as the
+  // adult does not change the caller or move a point on the map.
   function draftToMission() {
+    const refs = draft.editing?.refs || {};
+    const caller = draft.caller.trim();
+    const place = (which, key) => {
+      if (typeof refs[key] === "string" && samePoint(draft[which], Entities.point(refs[key]))) return refs[key];
+      return draft[which].map(value => Math.round(value * 10) / 10);
+    };
     const mission = {
       title: draft.texts.title.trim(),
-      caller: draft.caller.trim(),
+      caller: refs.caller !== undefined && caller === Entities.callerName(refs.caller) ? refs.caller : caller,
+      person: refs.person ?? "",
       picture: draft.pictures.join(" "),
       description: draft.texts.description.trim(),
-      mission_location: draft.start.map(value => Math.round(value * 10) / 10),
-      mission_end: draft.end.map(value => Math.round(value * 10) / 10),
+      mission_location: place("start", "mission_location"),
+      mission_end: place("end", "mission_end"),
       pickup_message: draft.texts.pickup.trim(),
       success_message: draft.texts.success.trim()
     };
@@ -292,11 +303,14 @@
   function missionToDraft(entry) {
     const mission = entry.mission;
     const result = newDraft();
-    result.editing = { key: entry.key, source: entry.source };
+    result.editing = {
+      key: entry.key, source: entry.source,
+      refs: { caller: mission.caller, person: mission.person, mission_location: mission.mission_location, mission_end: mission.mission_end }
+    };
     result.template = "own";
-    result.caller = mission.caller || "";
-    result.start = mission.mission_location;
-    result.end = mission.mission_end;
+    result.caller = Entities.callerName(mission.caller || "");
+    result.start = Entities.point(mission.mission_location);
+    result.end = Entities.point(mission.mission_end);
     result.pictures = (mission.picture || "").split(/\s+/).filter(Boolean).slice(0, 3);
     result.texts = {
       title: mission.title || "",
@@ -354,7 +368,7 @@
     },
       h("span", { class: "pic" }, mission.picture || "📞"),
       h("strong", {}, mission.title),
-      h("small", {}, mission.caller ? `📞 ${mission.caller}` : ""),
+      h("small", {}, mission.caller ? `📞 ${Entities.callerName(mission.caller)}` : ""),
       h("small", {}, label));
     const tools = [
       h("button", { class: "icon-button", type: "button", title: "Im Spiel ausprobieren", "aria-label": "Im Spiel ausprobieren", onclick: () => tryInGame(entry.key) }, "🎮")
@@ -791,7 +805,7 @@
       // Places of the other missions, faint, so the child sees what exists.
       ctx.fillStyle = "#395c7055";
       for (const { mission } of missionList) {
-        for (const point of [mission.mission_location, mission.mission_end]) {
+        for (const point of [mission.mission_location, mission.mission_end].map(Entities.point)) {
           if (!Array.isArray(point)) continue;
           ctx.beginPath();
           ctx.arc(point[0], point[1], 5 / view.scale, 0, Math.PI * 2);
@@ -877,7 +891,7 @@
   // ----- Start -----
 
   (async () => {
-    await store.detect();
+    await Promise.all([store.detect(), Entities.load()]);
     storageBadge.textContent = store.mode === "api" ? "📁 Speichert in den missions-Ordner" : "💻 Speichert nur in diesem Browser";
     storageBadge.classList.toggle("browser", store.mode === "browser");
     showHome();

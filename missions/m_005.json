@@ -1,11 +1,11 @@
 {
     "title": "Besuch am Bahnhof",
-    "caller": "Mama",
+    "caller": "mama",
+    "person": "yassi",
     "picture": "🚆 👨 🏊",
     "description": "Yassi kommt mit dem Zug nach Langenlebarn und will unbedingt baden gehen. Hol ihn beim Bahnhof ab und bring ihn zum Badeteich an der Sandfeldgasse.",
-    "start": [874.4, 1118.5],
-    "mission_location": [1245.5, 1138.0],
-    "mission_end": [1972.5, 466.7],
+    "mission_location": "bahnhof",
+    "mission_end": "badeteich",
     "pickup_message": "Yassi hat seine Badehose schon an. Auf zum Teich!",
     "success_message": "Platsch! Yassi ist im Wasser. Danke fürs Fahren, {name}!"
 }

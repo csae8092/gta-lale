@@ -1,11 +1,11 @@
 {
     "title": "Vergessen beim Fußballtraining",
-    "caller": "Fußballtrainer",
+    "caller": "trainer",
+    "person": "hanna",
     "picture": "⚽ 👧 🏠",
     "description": "Das Fußballtraining ist längst vorbei, aber Hanna wartet noch immer am Sportplatz. Niemand hat sie abgeholt! Fahr hin und bring sie nach Hause.",
-    "start": [1230.2, 922.0],
-    "mission_location": [1211.6, 467.9],
-    "mission_end": [982.3, 1062.6],
+    "mission_location": "sportplatz",
+    "mission_end": "zuhause",
     "pickup_message": "Hanna springt ins Auto: „Endlich, {name}! Ich hab ein Tor geschossen!“",
     "success_message": "Toll gemacht, {name}! Hanna ist daheim und erzählt allen von ihrem Tor."
 }

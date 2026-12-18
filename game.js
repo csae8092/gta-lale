@@ -1010,7 +1010,8 @@
       value[0] >= 0 && value[0] <= world.width && value[1] >= 0 && value[1] <= world.height;
     const optionalText = value => value === undefined || typeof value === "string";
     return data && typeof data.title === "string" && typeof data.description === "string" &&
-      point(data.mission_location) && point(data.mission_end) &&
+      point(Entities.point(data.mission_location)) && point(Entities.point(data.mission_end)) &&
+      (data.person === undefined || Entities.person(data.person) !== null) &&
       optionalText(data.caller) && optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
   }
 
@@ -1055,7 +1056,7 @@
     }));
     return loaded.filter(Boolean);
   }
-  const missionsReady = loadMissions().then(loaded => { missions = loaded; });
+  const missionsReady = Entities.load().then(loadMissions).then(loaded => { missions = loaded; });
   // index.html?mission=m_006.json (from the editor's "try it" button): this
   // mission calls first, after a short moment.
   let requestedMission = new URLSearchParams(location.search).get("mission");
@@ -1103,10 +1104,11 @@
   }
 
   function showOffer() {
-    const caller = offeredMission.caller ?? "Unbekannte Nummer";
+    const caller = Entities.callerName(offeredMission.caller ?? "Unbekannte Nummer");
     phoneCaller.textContent = caller;
     phonePicture.textContent = offeredMission.picture ?? "📞";
-    phoneAvatar.textContent = (offeredMission.caller ?? "?").trim().charAt(0).toUpperCase() || "?";
+    phoneAvatar.textContent = Entities.callerEmoji(offeredMission.caller) ??
+      ((offeredMission.caller ?? "?").trim().charAt(0).toUpperCase() || "?");
     phoneTitle.textContent = offeredMission.title;
     phoneGreeting.textContent = fillName(offeredMission.greeting ?? "Hey {name}!");
     phoneText.textContent = fillName(offeredMission.description);
@@ -1126,7 +1128,7 @@
     GameAudio.stopRing();
     GameAudio.pickupPhone();
     showPhone("idle");
-    mission = { data, pickup: roadPoint(data.mission_location), end: roadPoint(data.mission_end) };
+    mission = { data, pickup: roadPoint(Entities.point(data.mission_location)), end: roadPoint(Entities.point(data.mission_end)) };
     missionPhase = "pickup";
     roundStart = performance.now();
     callTimer = null;
@@ -1156,7 +1158,7 @@
     missionPhase = null;
     updateMissionCard();
     GameAudio.success();
-    phoneMessageFrom.textContent = data.caller ?? "Unbekannte Nummer";
+    phoneMessageFrom.textContent = Entities.callerName(data.caller ?? "Unbekannte Nummer");
     phoneMessageTitle.textContent = `Mission geschafft: ${data.title}`;
     phoneMessageText.textContent = fillName(data.success_message ?? "Danke, {name}! Mission erfüllt.");
     phoneMessageTime.textContent = `⏱ ${seconds.toFixed(1).replace(".", ",")} Sekunden`;
