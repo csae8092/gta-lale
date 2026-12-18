@@ -1,0 +1,10 @@
+{
+    "title": "Reinhard braucht Hilfe",
+    "caller": "Papa",
+    "picture": "🏥 🌊 🧑",
+    "description": "Reinhard ist an der Donau und braucht Hilfe. Hol Reinhard ab und bring Reinhard zum Doktor.",
+    "mission_location": [173.4, 700.8],
+    "mission_end": [1102.2, 619.2],
+    "pickup_message": "Danke, dass du kommst! Auf geht's zum Doktor.",
+    "success_message": "Danke, {name}! Mission geschafft."
+}
