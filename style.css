@@ -189,3 +189,12 @@ body{background:radial-gradient(circle at 25px 25px,#fff9 2px,transparent 3px) 0
 @keyframes siren-button{from{background:#8fb8ff}to{background:#d6e5ff}}
 @media(prefers-reduced-motion:reduce){.game-frame.siren::after,.siren-toggle[aria-pressed="true"]{animation:none}.game-frame.siren::after{box-shadow:inset 0 0 50px 8px #2f7cff88}}
 @media(max-width:650px){.siren-toggle{top:12px;right:180px;width:42px;height:42px;font-size:19px}}
+
+/* Link to the mission editor in the top bar */
+.header-greeting{display:flex;align-items:center;gap:8px}
+.editor-link{margin-left:14px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:900 12px "Nunito",sans-serif;letter-spacing:.2px;text-decoration:none;color:#395c70;padding:7px 12px;border:2px solid #395c70;border-radius:13px;background:#fff9dd;box-shadow:3px 4px 0 #395c70}
+.editor-link:hover{background:#ffdf75}
+.editor-link:focus-visible{outline:3px solid #e4775d;outline-offset:2px}
+@media(max-width:1100px){.header-greeting{display:none}.editor-link{margin-left:0}}
+@media(max-width:650px){.header-right{max-width:none}.editor-link{padding:6px 10px;font-size:11px}}
+@media(max-width:380px){.editor-link-text{display:none}.editor-link{font-size:18px;padding:4px 8px}}
