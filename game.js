@@ -35,6 +35,8 @@
   const sfxSlider = document.getElementById("sfx-volume");
   const musicSlider = document.getElementById("music-volume");
   const easyToggle = document.getElementById("easy-toggle");
+  const sirenToggle = document.getElementById("siren-toggle");
+  const gameFrame = document.querySelector(".game-frame");
   const bars = [...document.querySelectorAll(".speed-bars i")];
   const keys = { up: false, down: false, left: false, right: false };
   // What the driving code reads: the real keys, or nothing while the phone is busy.
@@ -130,6 +132,12 @@
   let phoneTimer;
   const arrivalRadius = 25;
   let easyMode = false;
+  // With the blue light on the car may go faster.
+  let siren = false;
+  const topSpeed = () => siren ? 90 : 55;
+  // Caps the speed. If the car was already faster (blue light just switched
+  // off) it slows down smoothly instead of stopping abruptly.
+  const limitSpeed = (before, after, dt) => after <= topSpeed() ? after : Math.max(topSpeed(), Math.min(after, before - 60 * dt));
   try {
     easyMode = localStorage.getItem("easyMode") === "1";
   } catch (error) {
@@ -571,11 +579,12 @@
   function updateEasyDriving(dt) {
     if (!rail.from) snapToRail();
     const steering = Number(input.right) - Number(input.left);
+    const before = car.velocity;
     if (input.down && !rail.lastDown) uTurn();
     rail.lastDown = input.down;
     if (input.up) car.velocity += 85 * dt;
     else car.velocity *= Math.exp(-1.5 * dt);
-    car.velocity = Math.max(0, Math.min(55, car.velocity));
+    car.velocity = Math.max(0, limitSpeed(before, car.velocity, dt));
     if (car.velocity < 0.2 && !input.up) car.velocity = 0;
     steerOnRail(steering);
     if (!moveOnRail(car.velocity * dt)) car.velocity = 0;
@@ -655,7 +664,38 @@
     ctx.restore();
   }
 
+  // Blue light bar on the roof; the two lamps flash in turn.
+  function drawLightBar() {
+    const left = Math.floor(performance.now() / 180) % 2 === 0;
+    ctx.fillStyle = "#304e61";
+    ctx.beginPath();
+    ctx.roundRect(-8, -1.5, 16, 4.5, 2);
+    ctx.fill();
+    for (const [x, lit] of [[-4, left], [4, !left]]) {
+      ctx.fillStyle = lit ? "#2f7cff" : "#9dbcf0";
+      ctx.beginPath();
+      ctx.roundRect(x - 3.2, -0.8, 6.4, 3.1, 1.5);
+      ctx.fill();
+    }
+  }
+
+  // Blue glow on the street around the car.
+  function drawSirenGlow() {
+    const left = Math.floor(performance.now() / 180) % 2 === 0;
+    const side = left ? -1 : 1;
+    const x = car.x + Math.cos(car.angle + Math.PI / 2) * side * 2;
+    const y = car.y + Math.sin(car.angle + Math.PI / 2) * side * 2;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);
+    glow.addColorStop(0, "rgba(47, 124, 255, 0.45)");
+    glow.addColorStop(1, "rgba(47, 124, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function drawCar() {
+    if (siren) drawSirenGlow();
     ctx.save();
     ctx.translate(car.x, car.y);
     ctx.rotate(car.angle + Math.PI / 2);
@@ -694,6 +734,7 @@
     ctx.fill();
     ctx.fillStyle = "#b9dcd2";
     ctx.fillRect(-7, 12, 14, 3);
+    if (siren) drawLightBar();
     if (easyMode && rail.pendingTurn && Math.floor(performance.now() / 300) % 2 === 0) {
       // Blinker shows the turn the car will take at the next junction.
       const side = rail.pendingTurn.direction;
@@ -1201,10 +1242,11 @@
 
   function updateFreeDriving(dt) {
     const steering = Number(input.right) - Number(input.left);
+    const before = car.velocity;
     if (input.up && (!steering || car.velocity < 30)) car.velocity += 85 * dt;
     if (input.down) car.velocity -= 100 * dt;
     if (!input.up && !input.down) car.velocity *= Math.exp(-1.5 * dt);
-    car.velocity = Math.max(-25, Math.min(55, car.velocity));
+    car.velocity = Math.max(-25, limitSpeed(before, car.velocity, dt));
     if (Math.abs(car.velocity) < 0.2 && !input.up && !input.down) car.velocity = 0;
     if (steering && car.velocity > 30) car.velocity = Math.max(30, car.velocity - 20 * dt);
     const direction = car.velocity < -0.2 ? -1 : 1;
@@ -1263,12 +1305,31 @@
     requestAnimationFrame(frame);
   }
 
+  function toggleSiren() {
+    siren = !siren;
+    startAudio();
+    GameAudio.siren(siren);
+    const text = siren ? "Blaulicht ausschalten (Leertaste)" : "Blaulicht einschalten (Leertaste)";
+    sirenToggle.setAttribute("aria-pressed", String(siren));
+    sirenToggle.setAttribute("aria-label", text);
+    sirenToggle.setAttribute("title", text);
+    gameFrame.classList.toggle("siren", siren);
+    notify(siren ? "🚨 Blaulicht an – du darfst bis 90 km/h fahren!" : "Blaulicht aus – wieder höchstens 55 km/h.");
+  }
+  sirenToggle.addEventListener("click", toggleSiren);
+
   const keyMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
   window.addEventListener("keydown", event => {
     if (!dialog.hidden || event.target instanceof HTMLInputElement) return;
     if (event.key === "1" || event.key === "2") {
       event.preventDefault();
       if (!event.repeat) setZoom(zoomLevel + (event.key === "1" ? 1 : -1));
+      return;
+    }
+    if (event.code === "Space") {
+      // Also keeps a focused button from being "clicked" by the space bar.
+      event.preventDefault();
+      if (!event.repeat) toggleSiren();
       return;
     }
     const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
@@ -1279,6 +1340,7 @@
     }
   });
   window.addEventListener("keyup", event => {
+    if (event.code === "Space" && !(event.target instanceof HTMLInputElement)) event.preventDefault();
     const key = keyMap[event.key] || keyMap[event.key.toLowerCase()];
     if (key) {
       event.preventDefault();

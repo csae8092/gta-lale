@@ -1,6 +1,6 @@
 // Sounds and background music, generated with the Web Audio API (no audio files).
 // Exposes `GameAudio` with start(), setVolumes(), engine(), pickup(), success(),
-// ring(), stopRing() and pickupPhone().
+// ring(), stopRing(), pickupPhone() and siren().
 const GameAudio = (() => {
   "use strict";
 
@@ -147,7 +147,7 @@ const GameAudio = (() => {
     engine.intake.start();
   }
 
-  const gears = [0, 15, 30, 45, Infinity];
+  const gears = [0, 15, 30, 45, 65, Infinity];
 
   // `speed` in km/h of the game, `throttle` true while accelerating.
   function setEngine(speed, throttle = false) {
@@ -155,7 +155,7 @@ const GameAudio = (() => {
     const now = context.currentTime;
     const gear = gears.findIndex((limit, i) => speed < gears[i + 1]);
     const low = gears[gear];
-    const high = Math.min(gears[gear + 1], 60);
+    const high = Math.min(gears[gear + 1], 95);
     const fraction = Math.max(0, Math.min(1, (speed - low) / (high - low)));
     // Revs climb through each gear and drop back after shifting up.
     const revs = speed < 0.5 ? 0 : gear === 0 ? 0.15 + fraction * 0.7 : 0.4 + fraction * 0.55;
@@ -193,6 +193,47 @@ const GameAudio = (() => {
     for (let i = 0; i < 6; i++) {
       noise({ time: now + 0.84 + i * 0.09, duration: 0.12, volume: 0.04, destination: sfxBus, highpass: 9000 });
     }
+  }
+
+  // ----- Siren -----
+
+  // German "Martinshorn": two tones (a' and d'') switching every 0.67 s.
+  // Built once, then faded in and out.
+  const siren = {};
+
+  function makeSiren() {
+    const low = 440;
+    const high = 587.33;
+    siren.lfo = context.createOscillator();
+    siren.lfo.type = "square";
+    siren.lfo.frequency.value = 0.75;
+    const depth = context.createGain();
+    depth.gain.value = (high - low) / 2;
+    siren.lfo.connect(depth);
+    const filter = context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 2400;
+    siren.gain = context.createGain();
+    siren.gain.gain.value = 0;
+    siren.oscillators = [["sawtooth", 0], ["square", 9]].map(([type, detune]) => {
+      const oscillator = context.createOscillator();
+      oscillator.type = type;
+      oscillator.frequency.value = (high + low) / 2;
+      oscillator.detune.value = detune;
+      depth.connect(oscillator.frequency);
+      oscillator.connect(filter);
+      oscillator.start();
+      return oscillator;
+    });
+    filter.connect(siren.gain);
+    siren.gain.connect(sfxBus);
+    siren.lfo.start();
+  }
+
+  function setSiren(on) {
+    if (!context) return;
+    if (!siren.gain) makeSiren();
+    siren.gain.gain.setTargetAtTime(on ? 0.05 : 0, context.currentTime, on ? 0.02 : 0.08);
   }
 
   // ----- Phone -----
@@ -416,5 +457,5 @@ const GameAudio = (() => {
     return true;
   }
 
-  return { start, setVolumes, engine: setEngine, pickup, success, ring, stopRing, pickupPhone, supported: Boolean(window.AudioContext) };
+  return { start, setVolumes, engine: setEngine, pickup, success, ring, stopRing, pickupPhone, siren: setSiren, supported: Boolean(window.AudioContext) };
 })();
