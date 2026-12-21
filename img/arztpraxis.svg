@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Arztpraxis mit rotem Kreuz -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="10" y="16" width="44" height="42" fill="#fff" stroke="#d5d9df"/>
+  <rect x="8" y="12" width="48" height="6" fill="#8fd3ff"/>
+  <rect x="26" y="21" width="12" height="12" rx="2" fill="#fff" stroke="#e8463a"/><path d="M32 23v8M28 27h8" stroke="#e8463a" stroke-width="3.2"/>
+  <rect x="14" y="22" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M18.0 22v8M14 26.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="42" y="22" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M46.0 22v8M42 26.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="14" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M18.0 38v8M14 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="42" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M46.0 38v8M42 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="27" y="40" width="10" height="18" fill="#8fd3ff" stroke="#9aa5b1"/><path d="M32 40v18" stroke="#9aa5b1"/>
+</svg>

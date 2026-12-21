@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bub mit Kappe -->
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#e8463a"/><path d="M26 45c2 3 10 3 12 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#d29466"/>
+  <circle cx="32" cy="27" r="15" fill="#e0a878"/>
+  <circle cx="17" cy="28" r="3.5" fill="#d29466"/><circle cx="47" cy="28" r="3.5" fill="#d29466"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M16.5 23c0-10 7-15 15.5-15s15.5 5 15.5 15z" fill="#2f6fd6"/><path d="M8 22.5h26v4.5h-21c-3 0-5-1.5-5-4.5z" fill="#2459b0"/><circle cx="32" cy="9" r="2" fill="#2459b0"/>
+</svg>

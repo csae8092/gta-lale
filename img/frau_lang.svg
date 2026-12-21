@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Frau mit langen Haaren -->
+  <path d="M14 30c0-14 8-21 18-21s18 7 18 21v15c0 3-4 4-8 3H22c-4 1-8 0-8-3z" fill="#7a4a26"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#2fb4a5"/><path d="M26 45c2 3 10 3 12 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#f2b98d"/>
+  <circle cx="32" cy="27" r="15" fill="#f7c9a0"/>
+  <circle cx="17" cy="28" r="3.5" fill="#f2b98d"/><circle cx="47" cy="28" r="3.5" fill="#f2b98d"/>
+  <circle cx="17" cy="32.5" r="1.6" fill="#ffd23f"/><circle cx="47" cy="32.5" r="1.6" fill="#ffd23f"/>
+  <path d="M16.5 29c-1.5-12 5.5-19.5 15.5-19.5S49 17 47.5 29c-1-4-2-7-4-9c-8 1-15-1-19-5c-2 5-5 10-7.5 14z" fill="#7a4a26"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#d6455a" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

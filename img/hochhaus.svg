@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Hochhaus mit vielen Fenstern -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="18" y="4" width="28" height="54" fill="#9aa5b1"/>
+  <rect x="16" y="2" width="32" height="4" fill="#5b6470"/>
+  <rect x="21" y="9" width="5" height="5" fill="#ffe08a"/><rect x="21" y="17" width="5" height="5" fill="#8fd3ff"/><rect x="21" y="25" width="5" height="5" fill="#8fd3ff"/><rect x="21" y="33" width="5" height="5" fill="#ffe08a"/><rect x="21" y="41" width="5" height="5" fill="#8fd3ff"/><rect x="29.5" y="9" width="5" height="5" fill="#8fd3ff"/><rect x="29.5" y="17" width="5" height="5" fill="#8fd3ff"/><rect x="29.5" y="25" width="5" height="5" fill="#8fd3ff"/><rect x="29.5" y="33" width="5" height="5" fill="#8fd3ff"/><rect x="29.5" y="41" width="5" height="5" fill="#8fd3ff"/><rect x="38" y="9" width="5" height="5" fill="#8fd3ff"/><rect x="38" y="17" width="5" height="5" fill="#8fd3ff"/><rect x="38" y="25" width="5" height="5" fill="#ffe08a"/><rect x="38" y="33" width="5" height="5" fill="#8fd3ff"/><rect x="38" y="41" width="5" height="5" fill="#8fd3ff"/>
+  <rect x="28" y="49" width="8" height="9" fill="#3d4b63"/>
+</svg>

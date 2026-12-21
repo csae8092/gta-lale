@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Polizeistation mit blauem Licht -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="6" y="22" width="52" height="36" fill="#eef1f5" stroke="#c9d0d8"/>
+  <rect x="4" y="18" width="56" height="6" fill="#2c3e66"/>
+  <rect x="16" y="26" width="32" height="8.5" rx="1.5" fill="#2c3e66"/><text x="32.0" y="32.3" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="5.5" text-anchor="middle" fill="#fff">POLIZEI</text>
+  <rect x="29" y="8" width="6" height="10" rx="2" fill="#3fa9ff"/><path d="M26 10l-3-2M38 10l3-2M25 14h-3M39 14h3" stroke="#3fa9ff" stroke-width="1.4"/>
+  <rect x="10" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M14.0 38v8M10 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="46" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M50.0 38v8M46 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="26" y="40" width="12" height="18" fill="#2c3e66"/><path d="M32 40v18" stroke="#8fd3ff"/>
+</svg>

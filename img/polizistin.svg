@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Polizistin -->
+  <path d="M14 30c0-14 8-21 18-21s18 7 18 21v15c0 3-4 4-8 3H22c-4 1-8 0-8-3z" fill="#3b2a20"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#2c3e66"/><path d="M25 45l7 6 7-6" fill="#cfd8e3"/><path d="M42 53h7v5h-7z" fill="#ffd23f"/><circle cx="32" cy="56" r="1.3" fill="#ffd23f"/><circle cx="32" cy="61" r="1.3" fill="#ffd23f"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#d29466"/>
+  <circle cx="32" cy="27" r="15" fill="#e0a878"/>
+  <circle cx="17" cy="28" r="3.5" fill="#d29466"/><circle cx="47" cy="28" r="3.5" fill="#d29466"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M15 18c0-8 8-12 17-12s17 4 17 12z" fill="#2c3e66"/><rect x="14" y="16" width="36" height="5" rx="2" fill="#1d2a47"/><path d="M20 21h24l-3 3H23z" fill="#111"/><circle cx="32" cy="12" r="3" fill="#ffd23f"/>
+</svg>

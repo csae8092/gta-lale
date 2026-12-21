@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tankstelle mit Zapfsäule -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="4" y="12" width="56" height="7" fill="#2fa36b"/><path d="M4 19h56" stroke="#ffd23f" stroke-width="2"/>
+  <path d="M10 20v38M54 20v38" stroke="#c9d0d8" stroke-width="3"/>
+  <rect x="22" y="30" width="14" height="28" rx="2" fill="#e8463a"/>
+  <rect x="25" y="34" width="8" height="6" fill="#bfe6ff"/>
+  <path d="M36 40h3c2 0 2 2 2 4v8c0 2 2 2 2 0v-14l-2-3" stroke="#3a2a20" stroke-width="1.6" fill="none"/>
+  <rect x="26" y="44" width="6" height="4" fill="#fff"/>
+</svg>

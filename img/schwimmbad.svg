@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Freibad mit Sprungturm -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="4" y="40" width="56" height="16" rx="3" fill="#eef1f5"/>
+  <rect x="8" y="43" width="48" height="10" rx="2" fill="#3fa9ff"/>
+  <path d="M10 48c3-2 5-2 8 0s5 2 8 0 5-2 8 0 5 2 8 0 5-2 8 0 4 2 6 0" stroke="#bfe6ff" stroke-width="1.5" fill="none"/>
+  <path d="M12 40V18M18 40V18M12 24h6M12 30h6M12 36h6" stroke="#5b6470" stroke-width="1.6"/>
+  <path d="M15 18h20" stroke="#2f6fd6" stroke-width="3"/>
+  <circle cx="47" cy="46" r="4" fill="none" stroke="#e8463a" stroke-width="2.5"/><path d="M44 46h6M47 43v6" stroke="#fff" stroke-width="1.5"/>
+  <path d="M42 40V12" stroke="#8a5a44" stroke-width="1.5"/><path d="M30 14a12 6 0 0 1 24 0z" fill="#ffd23f"/><path d="M36 14a6 6 0 0 1 12 0" fill="#e8463a"/>
+</svg>

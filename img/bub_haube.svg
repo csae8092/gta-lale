@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bub mit Haube -->
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#3d4b63"/><path d="M26 45c2 3 10 3 12 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#b97c4c"/>
+  <circle cx="32" cy="27" r="15" fill="#c98e5d"/>
+  <circle cx="17" cy="28" r="3.5" fill="#b97c4c"/><circle cx="47" cy="28" r="3.5" fill="#b97c4c"/>
+  <circle cx="22" cy="34" r="3" fill="#ff8f8f" fill-opacity=".45"/><circle cx="42" cy="34" r="3" fill="#ff8f8f" fill-opacity=".45"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M16 24c0-10 7-16 16-16s16 6 16 16z" fill="#2fa36b"/><rect x="15" y="21" width="34" height="6" rx="3" fill="#24875a"/><circle cx="32" cy="7" r="4" fill="#fff"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Gelbes Haus mit zwei Stockwerken -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="14" y="18" width="36" height="40" fill="#ffd75a"/>
+  <path d="M10 20L32 6l22 14z" fill="#a0522d"/>
+  <rect x="18" y="24" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M22.0 24v8M18 28.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="38" y="24" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M42.0 24v8M38 28.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="18" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M22.0 38v8M18 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="38" y="38" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M42.0 38v8M38 42.0h8" stroke="#fff" stroke-width="1.2"/>
+  <path d="M28 58v-10.0a4.0 4.0 0 0 1 8 0v10.0z" fill="#2fa36b"/><circle cx="34" cy="52.4" r=".9" fill="#ffd23f"/>
+</svg>

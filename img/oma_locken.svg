@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Oma mit Locken -->
+  <circle cx="16" cy="34" r="6" fill="#ececec"/><circle cx="15" cy="26" r="6" fill="#ececec"/><circle cx="18" cy="18" r="6" fill="#ececec"/><circle cx="24" cy="12" r="6" fill="#ececec"/><circle cx="32" cy="10" r="6" fill="#ececec"/><circle cx="40" cy="12" r="6" fill="#ececec"/><circle cx="46" cy="18" r="6" fill="#ececec"/><circle cx="49" cy="26" r="6" fill="#ececec"/><circle cx="48" cy="34" r="6" fill="#ececec"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#2fb4a5"/><path d="M25 45l7 6 7-6" fill="#fff"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#d29466"/>
+  <circle cx="32" cy="27" r="15" fill="#e0a878"/>
+  <circle cx="17" cy="28" r="3.5" fill="#d29466"/><circle cx="47" cy="28" r="3.5" fill="#d29466"/>
+  <circle cx="17" cy="32.5" r="1.6" fill="#ffd23f"/><circle cx="47" cy="32.5" r="1.6" fill="#ffd23f"/>
+  <circle cx="19" cy="20" r="4.5" fill="#ececec"/><circle cx="24" cy="15" r="4.5" fill="#ececec"/><circle cx="30" cy="13" r="4.5" fill="#ececec"/><circle cx="36" cy="13" r="4.5" fill="#ececec"/><circle cx="41" cy="15" r="4.5" fill="#ececec"/><circle cx="45" cy="20" r="4.5" fill="#ececec"/>
+  <path d="M20 26c1-1 3-1 4 0M40 26c1-1 3-1 4 0M27 19h10" stroke="#d29466" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

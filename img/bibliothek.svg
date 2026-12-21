@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bücherei mit Buch-Schild -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="8" y="22" width="48" height="36" fill="#cfe3c4"/>
+  <path d="M4 24L32 8l28 16z" fill="#2fa36b"/>
+  <path d="M22 28c4-2 8-2 10 0c2-2 6-2 10 0v9c-4-2-8-2-10 0c-2-2-6-2-10 0z" fill="#fff" stroke="#2f6fd6" stroke-width="1.3"/><path d="M32 28v9" stroke="#2f6fd6" stroke-width="1.3"/>
+  <rect x="12" y="40" width="14" height="14" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/>
+  <rect x="13" y="46" width="2.4" height="8" fill="#e8463a"/><rect x="15.6" y="46" width="2.4" height="8" fill="#ffc21a"/><rect x="18.2" y="46" width="2.4" height="8" fill="#2f6fd6"/><rect x="20.8" y="46" width="2.4" height="8" fill="#8e5bd6"/><rect x="23.4" y="46" width="2.4" height="8" fill="#2fa36b"/>
+  <path d="M38 58v-11.0a5.0 5.0 0 0 1 10 0v11.0z" fill="#2f6fd6"/><circle cx="46" cy="51.6" r=".9" fill="#ffd23f"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ärztin -->
+  <circle cx="32" cy="9" r="6.5" fill="#1f1a17"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#fff" stroke="#d5d9df"/><path d="M26 45l6 12 6-12" fill="#8fd3ff"/><path d="M32 57v7" stroke="#d5d9df" stroke-width="1.5"/><path d="M22 47c-2 8 2 12 6 12" fill="none" stroke="#555" stroke-width="2"/><circle cx="28" cy="59" r="2.5" fill="#8a97a6"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#7a4b30"/>
+  <circle cx="32" cy="27" r="15" fill="#8d5a3b"/>
+  <circle cx="17" cy="28" r="3.5" fill="#7a4b30"/><circle cx="47" cy="28" r="3.5" fill="#7a4b30"/>
+  <path d="M16.5 28c-1-11 6-17.5 15.5-17.5S48.5 17 47.5 28c-3-6-8-9-15.5-9s-12.5 3-15.5 9z" fill="#1f1a17"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="26" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><circle cx="38" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><path d="M30.6 29h2.8M21.4 28l-4.4-1.5M42.6 28l4.4-1.5" stroke="#3a2a20" stroke-width="1.6"/>
+</svg>
