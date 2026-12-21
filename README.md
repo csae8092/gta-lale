@@ -120,7 +120,15 @@ Personen und Orte stehen als eigene Objekte in [data/persons.json](data/persons.
 | `location` | Punkt `[X, Y]` auf der Karte |
 | `home_of` | Liste der Personen-IDs, die hier wohnen (kann leer sein). Ihr `home` ist derselbe Punkt wie `location`. |
 
-Für Dinge, die es nicht als Emoji gibt, liegen eigene Bilder in `img/`. Sie werden mit einem Kürzel eingetragen, z. B. `":trainer:"` für den Fußballtrainer – das geht bei `emoji` und im Missions-Feld `picture`. Ein neues Bild: SVG nach `img/` legen und in `pictures.js` eintragen.
+Für Dinge, die es nicht als Emoji gibt, liegen eigene Bilder in `img/`. Sie werden mit einem Kürzel eingetragen, z. B. `":trainer:"` für den Fußballtrainer, `":oma_dutt:"` oder `":bauernhof:"` – das geht bei `emoji` und im Missions-Feld `picture`. Im Editor sind sie unter **Gesichter** und **Gebäude** zum Antippen.
+
+Die meisten Bilder (über 40 Gesichter, über 20 Gebäude) baut ein Skript, das auch die Liste `img/pictures.js` schreibt:
+
+```bash
+uv run scripts/build_pictures.py
+```
+
+Ein neues Gesicht oder Gebäude: in `scripts/build_pictures.py` bei `FACES` bzw. `BUILDINGS` eintragen und das Skript laufen lassen. Ein von Hand gezeichnetes SVG nach `img/` legen und bei `HANDMADE` eintragen.
 
 Nachnamen, Alter und einige Wohnorte sind erfunden und dürfen gerne durch echte Angaben ersetzt werden – am einfachsten in der Missions-Werkstatt (siehe unten). Im Missions-Assistenten werden Personen und Orte aus diesen Listen angetippt; die Mission speichert dann ihre IDs. Wer einen anderen Namen schreibt oder einen Punkt auf der Karte verschiebt, bekommt stattdessen Text bzw. Koordinaten.
 

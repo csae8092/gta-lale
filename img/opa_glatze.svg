@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Opa mit Glatze -->
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#7a8a5a"/><path d="M25 45l7 6 7-6" fill="#fff"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#f2b98d"/>
+  <circle cx="32" cy="27" r="15" fill="#f7c9a0"/>
+  <circle cx="17" cy="28" r="3.5" fill="#f2b98d"/><circle cx="47" cy="28" r="3.5" fill="#f2b98d"/>
+  <path d="M16 31c0-5 1-8 3-9v9zM48 31c0-5-1-8-3-9v9z" fill="#ececec"/>
+  <path d="M20 26c1-1 3-1 4 0M40 26c1-1 3-1 4 0M27 19h10" stroke="#f2b98d" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M25 34.5c2-2.5 5-2.5 7-1c2-1.5 5-1.5 7 1c-2 1.5-5 1.5-7 0c-2 1.5-5 1.5-7 0z" fill="#ececec"/>
+  <path d="M27 37c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="26" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><circle cx="38" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><path d="M30.6 29h2.8M21.4 28l-4.4-1.5M42.6 28l4.4-1.5" stroke="#3a2a20" stroke-width="1.6"/>
+</svg>

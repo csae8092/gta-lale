@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bauernhof mit Scheune und Silo -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="46" y="18" width="12" height="40" fill="#c9ced6"/><path d="M46 18a6 6 0 0 1 12 0z" fill="#8a97a6"/>
+  <rect x="6" y="30" width="40" height="28" fill="#c5322a"/>
+  <path d="M3 32L26 12l23 20z" fill="#7a2a20"/>
+  <rect x="18" y="40" width="16" height="18" fill="#fff"/><path d="M18 40l16 18M34 40L18 58" stroke="#c5322a" stroke-width="2"/>
+  <rect x="22" y="24" width="8" height="7" fill="#fff"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Garage mit Auto -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="8" y="24" width="48" height="34" fill="#e2dccf"/>
+  <path d="M4 26l28-12 28 12z" fill="#5b6470"/>
+  <rect x="13" y="32" width="38" height="26" fill="#3d4b63"/>
+  <path d="M18 52l3-7h20l3 7z" fill="#e8463a"/><rect x="16" y="51" width="30" height="5" rx="2" fill="#e8463a"/>
+  <path d="M23 46h7v-.5M33 46h7" stroke="#bfe6ff" stroke-width="2"/>
+  <circle cx="22" cy="57" r="2.5" fill="#1f1a17"/><circle cx="40" cy="57" r="2.5" fill="#1f1a17"/>
+  <rect x="13" y="32" width="38" height="5" fill="#9aa5b1"/><path d="M13 35h38" stroke="#5b6470"/>
+</svg>

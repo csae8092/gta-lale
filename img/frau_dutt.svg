@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Frau mit Dutt -->
+  <circle cx="32" cy="9" r="6.5" fill="#3b2a20"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#8e5bd6"/><path d="M26 45c2 3 10 3 12 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#d29466"/>
+  <circle cx="32" cy="27" r="15" fill="#e0a878"/>
+  <circle cx="17" cy="28" r="3.5" fill="#d29466"/><circle cx="47" cy="28" r="3.5" fill="#d29466"/>
+  <path d="M16.5 28c-1-11 6-17.5 15.5-17.5S48.5 17 47.5 28c-3-6-8-9-15.5-9s-12.5 3-15.5 9z" fill="#3b2a20"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="26" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><circle cx="38" cy="29" r="4.6" fill="#fff" fill-opacity=".25" stroke="#3a2a20" stroke-width="1.6"/><path d="M30.6 29h2.8M21.4 28l-4.4-1.5M42.6 28l4.4-1.5" stroke="#3a2a20" stroke-width="1.6"/>
+</svg>

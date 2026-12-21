@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Rathaus mit Säulen -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="6" y="24" width="52" height="34" fill="#f3ead8"/>
+  <path d="M3 26L32 8l29 18z" fill="#c9a04a"/><path d="M14 23L32 12l18 11z" fill="#f3ead8"/>
+  <circle cx="32" cy="18" r="3" fill="#fff" stroke="#c9a04a"/>
+  <rect x="3" y="54" width="58" height="4" fill="#d5cbb5"/>
+  <rect x="10" y="28" width="4" height="26" fill="#fff" stroke="#d5cbb5"/><rect x="18" y="28" width="4" height="26" fill="#fff" stroke="#d5cbb5"/><rect x="42" y="28" width="4" height="26" fill="#fff" stroke="#d5cbb5"/><rect x="50" y="28" width="4" height="26" fill="#fff" stroke="#d5cbb5"/>
+  <path d="M27 54v-9.0a5.0 5.0 0 0 1 10 0v9.0z" fill="#8b5a2b"/><circle cx="35" cy="48.4" r=".9" fill="#ffd23f"/>
+  <path d="M32 8V0" stroke="#5b6470" stroke-width="1.2"/><path d="M32 0h7v2.5h-7z" fill="#e8463a"/><path d="M32 2.5h7v2.5h-7z" fill="#fff"/><path d="M32 5h7v2.5h-7z" fill="#e8463a"/>
+</svg>

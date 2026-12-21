@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bäckerei mit Brezel -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="8" y="20" width="48" height="38" fill="#ffe7c2"/>
+  <path d="M4 22l6-10h44l6 10z" fill="#a0522d"/>
+  <path d="M8 30h48v5H8z" fill="#e8463a"/><path d="M8 30l4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5" fill="#fff"/>
+  <rect x="12" y="38" width="22" height="14" fill="#bfe6ff" stroke="#a0522d" stroke-width="1.5"/>
+  <ellipse cx="18" cy="49" rx="4" ry="2.5" fill="#d28a3c"/><ellipse cx="27" cy="49" rx="4" ry="2.5" fill="#c47a30"/>
+  <path d="M39 58v-13.0a5.0 5.0 0 0 1 10 0v13.0z" fill="#a0522d"/><circle cx="47" cy="50.8" r=".9" fill="#ffd23f"/>
+  <path d="M32 26c-6 0-8-8-3-8c3 0 3 4 3 4s0-4 3-4c5 0 3 8-3 8zM29 21l6 4M35 21l-6 4" stroke="#c47a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

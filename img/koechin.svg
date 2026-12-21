@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Köchin -->
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#fff" stroke="#d5d9df"/><path d="M26 45h12l-2 4H28z" fill="#2fa36b"/><circle cx="28" cy="53" r="1.4" fill="#9aa5b1"/><circle cx="28" cy="59" r="1.4" fill="#9aa5b1"/><circle cx="36" cy="53" r="1.4" fill="#9aa5b1"/><circle cx="36" cy="59" r="1.4" fill="#9aa5b1"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#5a3522"/>
+  <circle cx="32" cy="27" r="15" fill="#6b412a"/>
+  <circle cx="17" cy="28" r="3.5" fill="#5a3522"/><circle cx="47" cy="28" r="3.5" fill="#5a3522"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="10" r="7" fill="#fff" stroke="#d5d9df"/><circle cx="32" cy="7" r="8" fill="#fff" stroke="#d5d9df"/><circle cx="40" cy="10" r="7" fill="#fff" stroke="#d5d9df"/><rect x="19" y="10" width="26" height="12" fill="#fff"/><rect x="19" y="18" width="26" height="5" fill="#eef1f5" stroke="#d5d9df"/>
+</svg>

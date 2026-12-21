@@ -130,9 +130,11 @@
   const startPlaces = ["beim Badeteich", "an der Donau", "am Bahnhof", "beim Sportplatz", "in der Schule", "beim Spielplatz", "beim Friedhof", "beim Wirtshaus", "im Kindergarten", "beim Supermarkt"];
   const endPlaces = ["nach Hause", "zum Badeteich", "zum Bahnhof", "zum Sportplatz", "zur Schule", "zum Spielplatz", "zur Oma", "zum Doktor", "zur Party", "zum Supermarkt"];
   const emojiGroups = [
-    ["Menschen", "👩 👨 👵 👴 👧 👦 👶 🧔 🧑 👮 👩‍🚒 👨‍🍳 :trainer: 🧙 🤴 👸 🦸"],
+    ["Menschen", "👩 👨 👵 👴 👧 👦 👶 🧔 🧑 👮 👩‍🚒 👨‍🍳 🧙 🤴 👸 🦸"],
+    ["Gesichter", Pictures.group("Menschen").join(" ")],
     ["Tiere", "🐶 🐱 🐰 🐹 🐭 🐻 🐼 🦊 🐸 🐢 🐟 🦆 🐴 🐮 🐷 🦄"],
     ["Orte", "🏠 🏫 🏥 🏪 ⛪ 🏰 🎡 🏟️ 🌳 🌊 🏖️ ⛺ 🚉 🍦 🏊 🎪"],
+    ["Gebäude", Pictures.group("Orte").join(" ")],
     ["Wetter", "☀️ 🌧️ ⛈️ ❄️ 🌈 💨 🌙 ⭐ ☂️ 🔥 💧 🌪️"],
     ["Fahrzeuge", "🚗 🚓 🚑 🚒 🚌 🚆 🚲 🛴 🚜 ✈️ 🚀 ⛵"],
     ["Dinge", "🎣 ⚽ 🎂 🎈 🎁 🧳 🛒 🛍️ 🩹 🔑 📱 🍕 🍰 🍎 🧸 🎸"],
@@ -881,7 +883,7 @@
 
   // Emoji field with suggestions from the picker groups.
   function emojiField(data, groups) {
-    const field = entityField(data, "emoji", "Bild", { maxLength: 16, class: "text-input emoji-input" });
+    const field = entityField(data, "emoji", "Bild", { maxLength: 32, class: "text-input emoji-input" });
     const preview = h("span", { class: "emoji-preview", "aria-hidden": "true" });
     const showPreview = () => Pictures.fill(preview, Pictures.tokens().includes(data.emoji?.trim()) ? data.emoji : "");
     field.input.addEventListener("input", showPreview);
@@ -975,7 +977,7 @@
         entityField(data, "age", "Alter", { type: "number", min: 0, max: 150, inputMode: "numeric" }).element,
         h("div", { class: "field" }, h("label", {}, "Wohnt bei"),
           choiceChips([["", "🚫 kein Wohnort"], ...places.map(place => [place.id, `${place.emoji} ${place.name}`])], homeId, false, value => { homeId = value; }))),
-      emojiField(data, ["Menschen", "Tiere"]));
+      emojiField(data, ["Menschen", "Gesichter", "Tiere"]));
     entityCard(existing ? `${existing.emoji} ${Entities.personName(existing)} bearbeiten` : "Neue Person", "persons", content, save,
       existing ? deleteControl(personUses(id), "Diese Person", remove) : null, warningElement);
   }
@@ -1032,7 +1034,7 @@
         h("div", { class: "field" }, h("label", {}, "Wer wohnt hier?"),
           choiceChips(persons.map(person => [person.id, `${person.emoji} ${Entities.personName(person)}`]), residents, true, value => { residents = value; }),
           h("p", { class: "hint" }, "Wer schon woanders wohnt, zieht hierher um.")),
-        emojiField(data, ["Orte", "Dinge"])));
+        emojiField(data, ["Orte", "Gebäude", "Dinge"])));
     entityCard(existing ? `${existing.emoji} ${existing.name} bearbeiten` : "Neuer Ort", "places", content, save,
       existing ? deleteControl(placeUses(id), "Dieser Ort", remove) : null, warningElement);
   }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Briefträgerin -->
+  <path d="M14 30c0-14 8-21 18-21s18 7 18 21v15c0 3-4 4-8 3H22c-4 1-8 0-8-3z" fill="#7a4a26"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#ffc21a"/><path d="M20 46l26 18" stroke="#7a4a26" stroke-width="3"/><rect x="40" y="54" width="14" height="10" rx="2" fill="#a0652f"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#f2bca6"/>
+  <circle cx="32" cy="27" r="15" fill="#fbd3c0"/>
+  <circle cx="17" cy="28" r="3.5" fill="#f2bca6"/><circle cx="47" cy="28" r="3.5" fill="#f2bca6"/>
+  <path d="M16.5 29c-1.5-12 5.5-19.5 15.5-19.5S49 17 47.5 29c-1-4-2-7-4-9c-8 1-15-1-19-5c-2 5-5 10-7.5 14z" fill="#7a4a26"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M16.5 23c0-10 7-15 15.5-15s15.5 5 15.5 15z" fill="#ffc21a"/><path d="M30 22.5h26c0 3-2 4.5-5 4.5H32z" fill="#e6a800"/><circle cx="32" cy="15" r="3" fill="#1d2a47"/>
+</svg>

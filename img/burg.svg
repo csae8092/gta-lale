@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Burg mit Türmen und Fahne -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <path d="M6 58V22h4v-4h4v4h4v-4h4v4h0V58z" fill="#b8b2a7"/>
+  <path d="M42 58V22h4v-4h4v4h4v-4h4v4V58z" fill="#b8b2a7"/>
+  <path d="M18 58V32h4v-4h4v4h4v-4h4v4h4v-4h4v4h0V58z" fill="#cfc9be"/>
+  <path d="M26 58V48a6 6 0 0 1 12 0v10z" fill="#7a4a26"/><path d="M26 50h12M26 54h12M30 44v14M34 44v14" stroke="#5a3522" stroke-width="1"/>
+  <rect x="12" y="30" width="4" height="7" rx="2" fill="#3a2a20"/><rect x="48" y="30" width="4" height="7" rx="2" fill="#3a2a20"/>
+  <path d="M50 18V4" stroke="#5b6470" stroke-width="1.2"/><path d="M50 4l9 3-9 3z" fill="#e8463a"/>
+  <path d="M14 18V6" stroke="#5b6470" stroke-width="1.2"/><path d="M14 6l9 3-9 3z" fill="#2f6fd6"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tribüne am Sportplatz mit Flutlicht -->
+  <rect x="2" y="50" width="60" height="13" rx="2" fill="#5fb85a"/>
+  <path d="M8 56h48" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="56" r="3" fill="none" stroke="#fff" stroke-width="1.2"/>
+  <path d="M8 50V30l48-8v28z" fill="#3d6fb0"/>
+  <path d="M8 36l48-7M8 42l48-6M8 48l48-5" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+  <path d="M4 30l54-10" stroke="#2c3e66" stroke-width="3"/>
+  <path d="M5 50V8M59 50V4" stroke="#5b6470" stroke-width="1.6"/>
+  <rect x="1" y="4" width="8" height="5" rx="1" fill="#fff3a8" stroke="#5b6470"/><rect x="55" y="0.5" width="8" height="5" rx="1" fill="#fff3a8" stroke="#5b6470"/>
+  <circle cx="44" cy="58" r="2.5" fill="#fff" stroke="#3a2a20" stroke-width=".8"/>
+</svg>

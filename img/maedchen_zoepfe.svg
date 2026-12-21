@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Mädchen mit Zöpfen -->
+  <circle cx="14.5" cy="32" r="3.6" fill="#f2c94c"/><circle cx="14.5" cy="38" r="3.6" fill="#f2c94c"/><circle cx="14.5" cy="44" r="3.6" fill="#f2c94c"/><circle cx="49.5" cy="32" r="3.6" fill="#f2c94c"/><circle cx="49.5" cy="38" r="3.6" fill="#f2c94c"/><circle cx="49.5" cy="44" r="3.6" fill="#f2c94c"/><circle cx="14.5" cy="48.5" r="2" fill="#e8463a"/><circle cx="49.5" cy="48.5" r="2" fill="#e8463a"/>
+  <path d="M8 64c0-13 10-20 24-20s24 7 24 20z" fill="#ff6fa8"/><path d="M26 45c3 4 9 4 12 0" fill="#fff" fill-opacity=".7"/><circle cx="18" cy="55" r="1.6" fill="#fff" fill-opacity=".7"/><circle cx="26" cy="60" r="1.6" fill="#fff" fill-opacity=".7"/><circle cx="38" cy="58" r="1.6" fill="#fff" fill-opacity=".7"/><circle cx="46" cy="54" r="1.6" fill="#fff" fill-opacity=".7"/><circle cx="32" cy="52" r="1.6" fill="#fff" fill-opacity=".7"/>
+  <rect x="27" y="38" width="10" height="9" rx="3" fill="#f2b98d"/>
+  <circle cx="32" cy="27" r="15" fill="#f7c9a0"/>
+  <circle cx="17" cy="28" r="3.5" fill="#f2b98d"/><circle cx="47" cy="28" r="3.5" fill="#f2b98d"/>
+  <path d="M16.5 29c-1.5-12 5.5-19.5 15.5-19.5S49 17 47.5 29c-3-6-8-9-15.5-9s-12.5 3-15.5 9z" fill="#f2c94c"/><path d="M32 10v9" stroke="#3a2a20" stroke-opacity=".25" stroke-width="1.2"/>
+  <circle cx="22" cy="32" r=".9" fill="#b0663a"/><circle cx="24.5" cy="33.5" r=".9" fill="#b0663a"/><circle cx="21.5" cy="34.5" r=".9" fill="#b0663a"/><circle cx="42" cy="32" r=".9" fill="#b0663a"/><circle cx="39.5" cy="33.5" r=".9" fill="#b0663a"/><circle cx="42.5" cy="34.5" r=".9" fill="#b0663a"/>
+  <circle cx="26" cy="29" r="2" fill="#3a2a20"/><circle cx="38" cy="29" r="2" fill="#3a2a20"/>
+  <path d="M27 36c3 2.5 7 2.5 10 0" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

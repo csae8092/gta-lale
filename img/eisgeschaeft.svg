@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Eisgeschäft mit Markise und Eistüte -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="8" y="22" width="48" height="36" fill="#fff3d6"/>
+  <path d="M6 22h52l-3 10H9z" fill="#ff6fa8"/>
+  <path d="M14 22l-2 10M23 22l-1 10M32 22v10M41 22l1 10M50 22l2 10" stroke="#fff" stroke-width="3"/>
+  <rect x="12" y="36" width="24" height="16" fill="#bfe6ff" stroke="#ff6fa8" stroke-width="1.5"/>
+  <path d="M41 58v-13.0a5.0 5.0 0 0 1 10 0v13.0z" fill="#2fb4a5"/><circle cx="49" cy="50.8" r=".9" fill="#ffd23f"/>
+  <path d="M28 18L32 4l4 14z" fill="#e9c46a"/><circle cx="32" cy="4" r="4" fill="#ffb3d1"/><circle cx="29" cy="1.5" r="2.5" fill="#8b5a2b"/><circle cx="35" cy="1.5" r="2.5" fill="#fff3a8"/>
+  <path d="M18 48c0-5 3-6 4-6s4 1 4 6z" fill="#8fd3ff"/>
+</svg>

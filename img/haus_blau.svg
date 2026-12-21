@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Blaues Haus mit Garten -->
+  <rect x="2" y="56" width="60" height="7" rx="3.5" fill="#7cc46a"/>
+  <rect x="14" y="28" width="36" height="30" fill="#7fb2e5"/>
+  <path d="M9 30L32 12l23 18z" fill="#5b6470"/>
+  <rect x="18" y="34" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M22.0 34v8M18 38.0h8" stroke="#fff" stroke-width="1.2"/>
+  <rect x="38" y="34" width="8" height="8" rx="1" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M42.0 34v8M38 38.0h8" stroke="#fff" stroke-width="1.2"/>
+  <path d="M28 58v-9.0a4.0 4.0 0 0 1 8 0v9.0z" fill="#fff"/><circle cx="34" cy="52.8" r=".9" fill="#ffd23f"/>
+  <path d="M4 56v-6M8 56v-6M56 56v-6M60 56v-6M3 52h8M53 52h8" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="9" cy="47" r="3" fill="#ffd23f"/><circle cx="56" cy="47" r="3" fill="#ff6fa8"/>
+</svg>
