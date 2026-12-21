@@ -30,8 +30,20 @@ const Pictures = (() => {
 
   const tokens = () => Object.keys(custom);
 
+  // A loaded-or-loading <img> for drawing a token on a canvas, null for emojis.
+  const images = {};
+  function image(token) {
+    const picture = custom[String(token).trim()];
+    if (!picture) return null;
+    if (!images[picture.token]) {
+      images[picture.token] = new Image();
+      images[picture.token].src = new URL(picture.src, document.baseURI).href;
+    }
+    return images[picture.token];
+  }
+
   // Tokens of one picker group ("Menschen", "Orte").
   const group = name => list.filter(entry => entry.group === name).map(entry => entry.token);
 
-  return { nodes, fill, label, tokens, group };
+  return { nodes, fill, label, tokens, group, image };
 })();

@@ -1124,7 +1124,10 @@
       ctx.font = `${radius * 1.05}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(emoji, x, y - radius * 1.9 + 1);
+      const picture = Pictures.image(emoji);
+      if (!picture) ctx.fillText(emoji, x, y - radius * 1.9 + 1);
+      else if (picture.complete) ctx.drawImage(picture, x - radius * 0.8, y - radius * 2.7, radius * 1.6, radius * 1.6);
+      else picture.addEventListener("load", draw, { once: true });
       ctx.restore();
     }
 

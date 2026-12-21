@@ -13,11 +13,11 @@
     {"id": "donauufer", "name": "Donauufer", "emoji": "🌊", "location": [173.4, 700.8], "home_of": []},
     {"id": "friedhof", "name": "Friedhof", "emoji": "🪦", "location": [874.4, 1118.5], "home_of": []},
     {"id": "sportplatz", "name": "Sportplatz", "emoji": "⚽", "location": [1211.6, 467.9], "home_of": []},
-    {"id": "bahnhof", "name": "Bahnhof", "emoji": "🚉", "location": [1245.5, 1138.0], "home_of": []},
+    {"id": "bahnhof", "name": "Bahnhof", "emoji": ":bahnhof:", "location": [1245.5, 1138.0], "home_of": []},
     {"id": "badeteich", "name": "Badeteich Sandfeldgasse", "emoji": "🏊", "location": [1972.5, 466.7], "home_of": []},
     {"id": "kindergarten", "name": "Kindergarten", "emoji": "🧸", "location": [687.5, 837.7], "home_of": []},
     {"id": "billa", "name": "Billa", "emoji": "🛒", "location": [1167.9, 713.6], "home_of": []},
-    {"id": "schule", "name": "Schule", "emoji": "🏫", "location": [795.5, 596.1], "home_of": ["lehrerin_andrea"]},
+    {"id": "schule", "name": "Schule", "emoji": ":schule:", "location": [795.5, 596.1], "home_of": ["lehrerin_andrea"]},
     {"id": "doktor", "name": "Doktor", "emoji": "🏥", "location": [1103.9, 619.4], "home_of": []},
     {"id": "antons_haus", "name": "Antons Haus", "emoji": "🏰", "location": [864.3, 986.4], "home_of": ["anton"]}
 ]
