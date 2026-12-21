@@ -1,0 +1,11 @@
+{
+    "title": "Anton hat sich wehgetan",
+    "caller": "lehrerin_andrea",
+    "person": "anton",
+    "picture": "🩹 🧑 🏥",
+    "description": "Anton ist vom Schuldach gesprungen und hat sich den Rücken gebrochen. Es juckt ein bisschen.",
+    "mission_location": "schule",
+    "mission_end": "doktor",
+    "pickup_message": "Aua! Fahr bitte vorsichtig zum Doktor.",
+    "success_message": "Danke, {name}! Anton gehts wieder besser. Er muss fünf Tage Suppe essen. (Auch der Papa, weil der ist krank)"
+}

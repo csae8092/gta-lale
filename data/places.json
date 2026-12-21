@@ -17,6 +17,7 @@
     {"id": "badeteich", "name": "Badeteich Sandfeldgasse", "emoji": "🏊", "location": [1972.5, 466.7], "home_of": []},
     {"id": "kindergarten", "name": "Kindergarten", "emoji": "🧸", "location": [687.5, 837.7], "home_of": []},
     {"id": "billa", "name": "Billa", "emoji": "🛒", "location": [1167.9, 713.6], "home_of": []},
-    {"id": "schule", "name": "Schule", "emoji": "🏫", "location": [795.5, 596.1], "home_of": []},
-    {"id": "doktor", "name": "Doktor", "emoji": "🏥", "location": [1103.9, 619.4], "home_of": []}
+    {"id": "schule", "name": "Schule", "emoji": "🏫", "location": [795.5, 596.1], "home_of": ["lehrerin_andrea"]},
+    {"id": "doktor", "name": "Doktor", "emoji": "🏥", "location": [1103.9, 619.4], "home_of": []},
+    {"id": "antons_haus", "name": "Antons Haus", "emoji": "🏰", "location": [864.3, 986.4], "home_of": ["anton"]}
 ]

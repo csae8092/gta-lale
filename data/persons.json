@@ -12,5 +12,7 @@
     {"id": "lisa", "first_name": "Lisa", "last_name": "Hofer", "nickname": "Lehrerin Lisa", "age": 34, "emoji": "👩‍🏫", "home": [756.9, 549.0]},
     {"id": "trainer", "first_name": "Christoph", "last_name": "Kollacec", "nickname": "Fußballtrainer", "age": 38, "emoji": ":trainer:", "home": [1370.4, 618.0]},
     {"id": "nachbarin", "first_name": "Brigitte", "last_name": "Steiner", "nickname": "Nachbarin", "age": 65, "emoji": "👵", "home": [56.3, 725.8]},
-    {"id": "erika", "first_name": "Erika", "last_name": "Schmid", "nickname": "Omas Freundin", "age": 70, "emoji": "👵", "home": [1230.2, 922.0]}
+    {"id": "erika", "first_name": "Erika", "last_name": "Schmid", "nickname": "Omas Freundin", "age": 70, "emoji": "👵", "home": [1230.2, 922.0]},
+    {"id": "anton", "first_name": "Anton", "last_name": "H.", "nickname": "Anton", "age": 6, "emoji": "🧑", "home": [864.3, 986.4]},
+    {"id": "lehrerin_andrea", "first_name": "Andrea", "last_name": "G.", "nickname": "Lehrerin Andrea", "age": 70, "emoji": "👩", "home": [795.5, 596.1]}
 ]
