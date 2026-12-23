@@ -9,6 +9,7 @@
   const missionTitle = document.getElementById("mission-title");
   const missionStep = document.getElementById("mission-step");
   const missionProgress = document.getElementById("mission-progress");
+  const missionTotal = document.getElementById("mission-total");
   const dialog = document.getElementById("mission-dialog");
   const nameForm = document.getElementById("name-form");
   const nameInput = document.getElementById("player-name");
@@ -48,7 +49,8 @@
   const car = { ...start, velocity: 0 };
   const camera = { x: car.x, y: car.y };
   const world = { width: 2590, height: 1776 };
-  function makeCyclists() {
+  // Junctions reachable from the start, for everyone who walks or cycles around.
+  function makeWalkNetwork() {
     const nodes = new Map();
     const insideWorld = ([x, y]) => x >= 0 && x <= world.width && y >= 0 && y <= world.height;
     function nodeFor([x, y]) {
@@ -79,8 +81,15 @@
         reachable.push(neighbor);
       }
     }
+    return reachable;
+  }
+  const walkNetwork = makeWalkNetwork();
+
+  // Puts walkers (children on bikes, lost unicorns …) on random junctions far
+  // from `near` and apart from each other, each heading down a random street.
+  function placeWalkers(list, near) {
     // Reserve room for the random offset along each starting street.
-    const candidates = reachable.filter(node => Math.hypot(node.x - start.x, node.y - start.y) >= 660);
+    const candidates = walkNetwork.filter(node => Math.hypot(node.x - near.x, node.y - near.y) >= 660);
     for (let i = candidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
@@ -89,22 +98,22 @@
     for (const candidate of candidates) {
       if (selected.every(other => Math.hypot(candidate.x - other.x, candidate.y - other.y) >= 220)) {
         selected.push(candidate);
-        if (selected.length === 3) break;
+        if (selected.length === list.length) break;
       }
     }
-    if (selected.length !== 3) throw new Error("Nicht genügend entfernte Startpunkte für die Kinder");
-    return [
-      { name: "Hanna", color: "#2ee44c", speed: 30 },
-      { name: "Ronja", color: "#e21396", speed: 5 },
-      { name: "Anton", color: "#5e4fe7", speed: 20 }
-    ].map((child, i) => {
+    if (selected.length !== list.length) throw new Error("Nicht genügend entfernte Startpunkte");
+    return list.map((walker, i) => {
       const from = selected[i];
       const to = from.neighbors[Math.floor(Math.random() * from.neighbors.length)];
       const length = Math.hypot(to.x - from.x, to.y - from.y);
-      return { ...child, from, to, distance: Math.random() * Math.min(10, length), collected: false };
+      return { ...walker, from, to, distance: Math.random() * Math.min(10, length), collected: false };
     });
   }
-  const cyclists = makeCyclists();
+  const cyclists = placeWalkers([
+    { name: "Hanna", color: "#2ee44c", speed: 30 },
+    { name: "Ronja", color: "#e21396", speed: 5 },
+    { name: "Anton", color: "#5e4fe7", speed: 20 }
+  ], start);
   const roadCells = new Map();
   const cellSize = 64;
   const carScale = 0.25;
@@ -175,43 +184,81 @@
     if (close) ctx.closePath();
   }
 
+  // Map colours. A mission with "theme": "winter" snows the map in while it runs.
+  const themes = {
+    summer: {
+      ground: "#d6edac", areaStroke: "#9dc984", areaDefault: "#d4e5b3",
+      areas: {
+        water: "#9bdde3", wood: "#a6d68d", forest: "#a6d68d",
+        farmland: "#f0eab6", meadow: "#c9eaa0", grass: "#c9eaa0",
+        cemetery: "#b8dc98", park: "#bce59d", pitch: "#9bd795"
+      },
+      treeShadow: "#85b779", trees: ["#9bdc8d", "#75c584"], treeStroke: "#568f65", treeShine: "#dcf5bb", treeFace: "#397657",
+      flowers: ["#ffd568", "#f58ba1"], waterway: "#79cbd7",
+      roadEdge: "#9eb995", road: "#fff8e4", primary: "#ffedbb", primaryDash: "#ddcda9",
+      rail: "#8c9884", railTies: "#f4efda", buildingShadow: "#9fbb92", roofStroke: "#a6776e", snow: false,
+      miniRoadEdge: "#8fa886", miniPrimaryEdge: "#c79561", miniRoad: "#f9f6e5", miniPrimary: "#f8e5bb", snowfall: false
+    },
+    winter: {
+      ground: "#eef4f8", areaStroke: "#c9d9e3", areaDefault: "#e8f0f5",
+      areas: {
+        water: "#bfe2ee", wood: "#d6e6e6", forest: "#d6e6e6",
+        farmland: "#f6f9fb", meadow: "#e6eff4", grass: "#e6eff4",
+        cemetery: "#dfe9ee", park: "#e3eef1", pitch: "#dbe8ee"
+      },
+      treeShadow: "#c3d3dc", trees: ["#5f9a78", "#4f8c6c"], treeStroke: "#3e6f57", treeShine: "#ffffff", treeFace: "#2c5741",
+      flowers: null, waterway: "#a7d4e4",
+      roadEdge: "#aebfca", road: "#dfe6eb", primary: "#d7dfe6", primaryDash: "#bac6cf",
+      rail: "#8d99a3", railTies: "#eef2f5", buildingShadow: "#c3d1da", roofStroke: "#8a96a0", snow: true,
+      miniRoadEdge: "#a5b6c1", miniPrimaryEdge: "#a5b6c1", miniRoad: "#dfe6eb", miniPrimary: "#d7dfe6", snowfall: true
+    }
+  };
+  let theme = themes.summer;
+
+  function setTheme(name) {
+    theme = themes[name] || themes.summer;
+  }
+
   function drawArea(area) {
-    const colors = {
-      water: "#9bdde3", wood: "#a6d68d", forest: "#a6d68d",
-      farmland: "#f0eab6", meadow: "#c9eaa0", grass: "#c9eaa0",
-      cemetery: "#b8dc98", park: "#bce59d", pitch: "#9bd795"
-    };
     path(area.p, true);
-    ctx.fillStyle = colors[area.type] || "#d4e5b3";
+    ctx.fillStyle = theme.areas[area.type] || theme.areaDefault;
     ctx.fill();
-    ctx.strokeStyle = "#9dc984";
+    ctx.strokeStyle = theme.areaStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
 
   function drawTree(x, y, size, variant) {
-    ctx.fillStyle = "#85b779";
+    ctx.fillStyle = theme.treeShadow;
     ctx.beginPath();
     ctx.ellipse(x + 2, y + 3, size, size * 0.76, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = variant ? "#75c584" : "#9bdc8d";
-    ctx.strokeStyle = "#568f65";
+    ctx.fillStyle = theme.trees[variant ? 1 : 0];
+    ctx.strokeStyle = theme.treeStroke;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(x, y, size, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = "#dcf5bb";
+    if (theme.snow) {
+      // A cap of snow on the treetop.
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(x - size * 0.15, y - size * 0.2, size * 0.7, Math.PI * 0.95, Math.PI * 1.9);
+      ctx.quadraticCurveTo(x, y - size * 0.05, x - size * 0.85, y - size * 0.15);
+      ctx.fill();
+    }
+    ctx.strokeStyle = theme.treeShine;
     ctx.beginPath();
     ctx.arc(x - size * 0.2, y - size * 0.2, size * 0.45, Math.PI, Math.PI * 1.65);
     ctx.stroke();
     if (variant && size >= 6) {
-      ctx.fillStyle = "#397657";
+      ctx.fillStyle = theme.treeFace;
       ctx.beginPath();
       ctx.arc(x - size * 0.22, y, 0.65, 0, Math.PI * 2);
       ctx.arc(x + size * 0.22, y, 0.65, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#397657";
+      ctx.strokeStyle = theme.treeFace;
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       ctx.arc(x, y + size * 0.13, size * 0.2, 0.15, Math.PI - 0.15);
@@ -220,7 +267,7 @@
   }
 
   function drawLandscape() {
-    ctx.fillStyle = "#d6edac";
+    ctx.fillStyle = theme.ground;
     ctx.fillRect(-500, -500, world.width + 1000, world.height + 1000);
     MAP_DATA.areas.forEach(drawArea);
     // Deterministic decorative trees sit below the real street geometry.
@@ -228,8 +275,8 @@
       const x = (i * 193.17 + (i % 7) * 31) % world.width;
       const y = (i * 337.31 + (i % 11) * 13) % world.height;
       drawTree(x, y, 4 + (i % 4), i % 2);
-      if (i % 5 === 0) {
-        ctx.fillStyle = i % 2 ? "#f58ba1" : "#ffd568";
+      if (i % 5 === 0 && theme.flowers) {
+        ctx.fillStyle = theme.flowers[i % 2];
         ctx.beginPath();
         ctx.arc(x + 13, y + 9, 2, 0, Math.PI * 2);
         ctx.arc(x + 17, y + 7, 2, 0, Math.PI * 2);
@@ -238,7 +285,7 @@
     }
     MAP_DATA.waterways.forEach(points => {
       path(points);
-      ctx.strokeStyle = "#79cbd7";
+      ctx.strokeStyle = theme.waterway;
       ctx.lineWidth = 10;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -253,12 +300,12 @@
     return 16;
   }
 
-  function makeMinimapBackground() {
+  function makeMinimapBackground(theme) {
     const background = document.createElement("canvas");
     background.width = minimap.width;
     background.height = minimap.height;
     const map = background.getContext("2d");
-    map.fillStyle = "#d6edac";
+    map.fillStyle = theme.ground;
     map.fillRect(0, 0, background.width, background.height);
     map.setTransform(background.width / world.width, 0, 0, background.height / world.height, 0, 0);
     const trace = points => {
@@ -269,26 +316,26 @@
       if (area.type !== "water") continue;
       trace(area.p);
       map.closePath();
-      map.fillStyle = "#9bdde3";
+      map.fillStyle = theme.areas.water;
       map.fill();
     }
     map.lineJoin = "round";
     map.lineCap = "round";
     for (const road of MAP_DATA.roads) {
       trace(road.p);
-      map.strokeStyle = road.type === "primary" ? "#c79561" : "#8fa886";
+      map.strokeStyle = road.type === "primary" ? theme.miniPrimaryEdge : theme.miniRoadEdge;
       map.lineWidth = roadWidth(road.type) + 18;
       map.stroke();
     }
     for (const road of MAP_DATA.roads) {
       trace(road.p);
-      map.strokeStyle = road.type === "primary" ? "#f8e5bb" : "#f9f6e5";
+      map.strokeStyle = road.type === "primary" ? theme.miniPrimary : theme.miniRoad;
       map.lineWidth = roadWidth(road.type);
       map.stroke();
     }
     return background;
   }
-  const minimapBackground = makeMinimapBackground();
+  const minimapBackgrounds = new Map(Object.values(themes).map(item => [item, makeMinimapBackground(item)]));
 
   for (const road of MAP_DATA.roads) {
     const radius = roadWidth(road.type) / 2;
@@ -598,20 +645,20 @@
     ctx.lineCap = "round";
     for (const road of MAP_DATA.roads) {
       path(road.p);
-      ctx.strokeStyle = "#9eb995";
+      ctx.strokeStyle = theme.roadEdge;
       ctx.lineWidth = roadWidth(road.type) + 3;
       ctx.stroke();
     }
     for (const road of MAP_DATA.roads) {
       path(road.p);
-      ctx.strokeStyle = road.type === "primary" ? "#ffedbb" : "#fff8e4";
+      ctx.strokeStyle = road.type === "primary" ? theme.primary : theme.road;
       ctx.lineWidth = roadWidth(road.type);
       ctx.stroke();
     }
     for (const road of MAP_DATA.roads) {
       if (road.type !== "primary") continue;
       path(road.p);
-      ctx.strokeStyle = "#ddcda9";
+      ctx.strokeStyle = theme.primaryDash;
       ctx.lineWidth = 1;
       ctx.setLineDash([8, 9]);
       ctx.stroke();
@@ -619,11 +666,11 @@
     ctx.setLineDash([]);
     for (const rail of MAP_DATA.rails) {
       path(rail);
-      ctx.strokeStyle = "#8c9884";
+      ctx.strokeStyle = theme.rail;
       ctx.lineWidth = 5;
       ctx.stroke();
       path(rail);
-      ctx.strokeStyle = "#f4efda";
+      ctx.strokeStyle = theme.railTies;
       ctx.lineWidth = 3;
       ctx.setLineDash([5, 5]);
       ctx.stroke();
@@ -637,14 +684,19 @@
       ctx.save();
       ctx.translate(2, 3);
       path(points, true);
-      ctx.fillStyle = "#9fbb92";
+      ctx.fillStyle = theme.buildingShadow;
       ctx.fill();
       ctx.restore();
       path(points, true);
       ctx.fillStyle = roofs[index % roofs.length];
-      ctx.strokeStyle = "#a6776e";
+      ctx.strokeStyle = theme.roofStroke;
       ctx.lineWidth = 1;
       ctx.fill();
+      if (theme.snow) {
+        // Snow on the roof; a hint of its colour shows through.
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.fill();
+      }
       ctx.stroke();
     });
   }
@@ -823,8 +875,55 @@
     ctx.restore();
   }
 
+  // Mission walkers (e.g. lost unicorns) that still have to be collected.
+  const strays = () => mission?.collect?.filter(walker => !walker.collected) ?? [];
+
+  function nearestStray() {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const walker of strays()) {
+      const position = cyclistPosition(walker);
+      const distance = Math.hypot(position.x - car.x, position.y - car.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = position;
+      }
+    }
+    return best;
+  }
+
+  function drawStray(walker) {
+    const position = cyclistPosition(walker);
+    // A little hop while walking.
+    const hop = Math.abs(Math.sin(performance.now() / 180 + walker.phase)) * 2;
+    ctx.save();
+    ctx.translate(position.x, position.y - hop);
+    const size = 16;
+    const image = Pictures.image(walker.emoji);
+    if (image?.complete && image.naturalWidth) ctx.drawImage(image, -size / 2, -size, size, size);
+    else {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.font = `${size}px sans-serif`;
+      // Emojis look the other way than they walk otherwise.
+      if (Math.cos(position.angle) > 0) ctx.scale(-1, 1);
+      ctx.fillText(walker.emoji, 0, 2);
+      if (Math.cos(position.angle) > 0) ctx.scale(-1, 1);
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.font = `800 ${10 / scale}px 'Nunito', 'DM Sans', sans-serif`;
+    ctx.lineWidth = 3 / scale;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fcf9eb";
+    ctx.strokeText(walker.name, 0, -size - 1);
+    ctx.fillStyle = walker.color;
+    ctx.fillText(walker.name, 0, -size - 1);
+    ctx.restore();
+  }
+
   function missionTarget() {
-    if (missionPhase === "pickup") return mission.pickup;
+    if (missionPhase === "pickup") return mission.collect ? nearestStray() : mission.pickup;
     if (missionPhase === "deliver") return mission.end;
     return null;
   }
@@ -850,7 +949,8 @@
     ctx.arc(0, 0, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    const text = missionPhase === "pickup" ? "ABHOLEN" : "ZIEL";
+    // Walkers to collect carry their own name label.
+    const text = missionPhase === "pickup" ? (mission.collect ? "" : "ABHOLEN") : "ZIEL";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.font = `900 ${12 / scale}px 'Nunito', 'DM Sans', sans-serif`;
@@ -893,7 +993,7 @@
   function drawMinimap() {
     const sx = minimap.width / world.width;
     const sy = minimap.height / world.height;
-    minimapCtx.drawImage(minimapBackground, 0, 0);
+    minimapCtx.drawImage(minimapBackgrounds.get(theme), 0, 0);
     minimapCtx.strokeStyle = "#466b54";
     minimapCtx.lineWidth = 2;
     minimapCtx.strokeRect(
@@ -910,6 +1010,16 @@
       minimapCtx.fillStyle = cyclist.color;
       minimapCtx.strokeStyle = "#344d3e";
       minimapCtx.lineWidth = 1.5;
+      minimapCtx.fill();
+      minimapCtx.stroke();
+    }
+    for (const walker of strays()) {
+      const position = cyclistPosition(walker);
+      minimapCtx.beginPath();
+      minimapCtx.arc(position.x * sx, position.y * sy, 3, 0, Math.PI * 2);
+      minimapCtx.fillStyle = walker.color;
+      minimapCtx.strokeStyle = "#344d3e";
+      minimapCtx.lineWidth = 1;
       minimapCtx.fill();
       minimapCtx.stroke();
     }
@@ -963,10 +1073,34 @@
     label("BAHNWEG", 1075, 1196, -0.08);
     drawMissionMarker();
     cyclists.filter(cyclist => !cyclist.collected).forEach(drawCyclist);
+    strays().forEach(drawStray);
     drawCar();
     drawWaypoint();
     ctx.restore();
+    if (theme.snowfall) drawSnowfall();
     drawMinimap();
+  }
+
+  // Flakes drift down the screen and move with the map as the car drives.
+  const snowflakes = Array.from({ length: 160 }, () => ({
+    x: Math.random(), y: Math.random(), size: 1 + Math.random() * 2.5,
+    speed: 25 + Math.random() * 35, sway: Math.random() * Math.PI * 2
+  }));
+  function drawSnowfall() {
+    const time = performance.now() / 1000;
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.beginPath();
+    for (const flake of snowflakes) {
+      // Positions wrap around the screen; parallax ties them to the camera.
+      const depth = flake.size / 3.5;
+      const x = ((flake.x * width + Math.sin(time * 0.8 + flake.sway) * 12 - camera.x * scale * depth) % width + width) % width;
+      const y = ((flake.y * height + time * flake.speed - camera.y * scale * depth) % height + height) % height;
+      ctx.moveTo(x + flake.size, y);
+      ctx.arc(x, y, flake.size, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.restore();
   }
 
   function notify(message, duration = 2800) {
@@ -1009,8 +1143,13 @@
     const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) &&
       value[0] >= 0 && value[0] <= world.width && value[1] >= 0 && value[1] <= world.height;
     const optionalText = value => value === undefined || typeof value === "string";
-    return data && typeof data.title === "string" && typeof data.description === "string" &&
-      point(Entities.point(data.mission_location)) && point(Entities.point(data.mission_end)) &&
+    const collect = data?.collect;
+    const validCollect = collect === undefined || (Array.isArray(collect) && collect.length >= 1 && collect.length <= 5 &&
+      collect.every(item => item && typeof item.name === "string" && typeof item.emoji === "string" &&
+        optionalText(item.color) && (item.speed === undefined || (Number.isFinite(item.speed) && item.speed >= 0))));
+    return data && typeof data.title === "string" && typeof data.description === "string" && validCollect &&
+      (data.theme === undefined || Object.hasOwn(themes, data.theme)) &&
+      (collect !== undefined || point(Entities.point(data.mission_location))) && point(Entities.point(data.mission_end)) &&
       (data.person === undefined || Entities.person(data.person) !== null) &&
       optionalText(data.caller) && optionalText(data.greeting) && optionalText(data.pickup_message) && optionalText(data.success_message);
   }
@@ -1056,21 +1195,54 @@
     }));
     return loaded.filter(Boolean);
   }
-  const missionsReady = Entities.load().then(loadMissions).then(loaded => { missions = loaded; });
   // index.html?mission=m_006.json (from the editor's "try it" button): this
-  // mission calls first, after a short moment.
-  let requestedMission = new URLSearchParams(location.search).get("mission");
+  // mission calls first, after a short moment. index.html?mission=2412 loads
+  // the secret mission missions/2412.json, which is not in index.json and so
+  // never calls by chance.
+  async function loadRequestedMission() {
+    const key = new URLSearchParams(location.search).get("mission");
+    if (!key) return null;
+    const listed = missions.find(item => item.file === key);
+    if (listed || !/^[A-Za-z0-9_-]+$/.test(key)) return listed || null;
+    const file = `${key}.json`;
+    try {
+      const response = await fetch(new URL(`missions/${file}`, document.baseURI));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!validMission(data)) throw new Error("ungültiger Aufbau");
+      return { ...data, file };
+    } catch (error) {
+      console.error(`Mission ${file} konnte nicht geladen werden:`, error);
+      return null;
+    }
+  }
+  let requestedMission = null;
+  const missionsReady = Entities.load().then(loadMissions).then(async loaded => {
+    missions = loaded;
+    requestedMission = await loadRequestedMission();
+  });
 
   function updateMissionCard() {
     if (!mission) {
       missionTitle.textContent = "Freie Fahrt";
       missionStep.textContent = missions.length ? "Fahr herum – gleich klingelt dein Handy." : "Fahr herum und sammle die Kinder ein.";
       missionProgress.textContent = "0";
+      missionTotal.textContent = "2";
       return;
     }
     missionTitle.textContent = mission.data.title;
+    if (mission.collect) {
+      const found = mission.collect.filter(walker => walker.collected).length;
+      missionStep.textContent = missionPhase === "pickup"
+        ? `Folge dem Pfeil und sammle alle ein: ${found} / ${mission.collect.length}`
+        : "Jetzt ab zum Ziel!";
+      missionProgress.textContent = String(found);
+      missionTotal.textContent = String(mission.collect.length + 1);
+      return;
+    }
     missionStep.textContent = missionPhase === "pickup" ? "Folge dem Pfeil zum Abholort." : "Jetzt ab zum Ziel!";
     missionProgress.textContent = missionPhase === "pickup" ? "0" : "1";
+    missionTotal.textContent = "2";
   }
 
   // ----- Phone calls -----
@@ -1094,9 +1266,8 @@
   }
 
   function ring() {
-    const requested = missions.find(item => item.file === requestedMission);
+    offeredMission = requestedMission || pickMission(lastMission);
     requestedMission = null;
-    offeredMission = requested || pickMission(lastMission);
     if (!offeredMission) return;
     showPhone("ringing");
     showOffer();
@@ -1113,7 +1284,7 @@
     phoneGreeting.textContent = fillName(offeredMission.greeting ?? "Hey {name}!");
     phoneText.textContent = fillName(offeredMission.description);
     phoneText.parentElement.scrollTop = 0;
-    phoneOther.disabled = missions.length < 2;
+    phoneOther.disabled = !missions.some(item => item !== offeredMission);
   }
 
   function hangUp() {
@@ -1128,8 +1299,16 @@
     GameAudio.stopRing();
     GameAudio.pickupPhone();
     showPhone("idle");
-    mission = { data, pickup: roadPoint(Entities.point(data.mission_location)), end: roadPoint(Entities.point(data.mission_end)) };
+    mission = {
+      data,
+      pickup: data.collect ? null : roadPoint(Entities.point(data.mission_location)),
+      end: roadPoint(Entities.point(data.mission_end)),
+      collect: data.collect ? placeWalkers(data.collect.map(item => ({
+        name: item.name, emoji: item.emoji, color: item.color ?? "#c2409b", speed: item.speed ?? 8, phase: Math.random() * Math.PI
+      })), car) : null
+    };
     missionPhase = "pickup";
+    setTheme(data.theme);
     roundStart = performance.now();
     callTimer = null;
     updateMissionCard();
@@ -1156,6 +1335,7 @@
     roundStart = null;
     mission = null;
     missionPhase = null;
+    setTheme(null);
     updateMissionCard();
     GameAudio.success();
     phoneMessageFrom.textContent = Entities.callerName(data.caller ?? "Unbekannte Nummer");
@@ -1167,6 +1347,25 @@
     phoneTimer = setTimeout(hangUp, 15000);
   }
 
+  // Mission walkers stroll around until the car comes close.
+  function collectStrays(dt) {
+    for (const walker of strays()) {
+      advanceCyclist(walker, dt);
+      const position = cyclistPosition(walker);
+      if (Math.hypot(car.x - position.x, car.y - position.y) >= arrivalRadius) continue;
+      walker.collected = true;
+      playPickupSound();
+      const left = strays().length;
+      if (left) {
+        notify(`${walker.emoji} ${walker.name} ist eingestiegen! Noch ${left} – folge dem Pfeil.`, 3500);
+      } else {
+        missionPhase = "deliver";
+        notify(fillName(mission.data.pickup_message ?? "Alle eingesammelt! Jetzt ab zum Ziel."), 4500);
+      }
+      updateMissionCard();
+    }
+  }
+
   function updateMission(dt) {
     if (!dialog.hidden) return;
     if (!mission && phoneState === "idle" && callTimer !== null) {
@@ -1175,6 +1374,10 @@
         callTimer = null;
         ring();
       }
+    }
+    if (missionPhase === "pickup" && mission.collect) {
+      collectStrays(dt);
+      return;
     }
     const target = missionTarget();
     if (!target || Math.hypot(car.x - target.x, car.y - target.y) >= arrivalRadius) return;
@@ -1213,8 +1416,8 @@
     button.disabled = false;
     dialog.hidden = true;
     updateMissionCard();
-    if (missions.length) {
-      callTimer = missions.some(item => item.file === requestedMission) ? 3 : randomCallDelay();
+    if (missions.length || requestedMission) {
+      callTimer = requestedMission ? 3 : randomCallDelay();
       notify(`Hallo ${name}! Fahr los – gleich klingelt dein Handy. 📱`, 4500);
     } else {
       notify("Die Missionen konnten nicht geladen werden (Spiel über einen Webserver starten). Freie Fahrt!", 6000);

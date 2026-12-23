@@ -83,8 +83,10 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 | `person` | nein | Personen-ID der Person, die abgeholt wird |
 | `picture` | nein | Ein paar Emojis als Bild zur Mission, z. B. `"🎣 💦 🥶"` |
 | `description` | ja | Auftrag, steht im Handy nach der Begrüßung |
-| `mission_location` | ja | Abholort: eine Orts-ID (z. B. `"bahnhof"`) oder ein Punkt `[X, Y]` |
+| `mission_location` | ja (außer mit `collect`) | Abholort: eine Orts-ID (z. B. `"bahnhof"`) oder ein Punkt `[X, Y]` |
+| `collect` | nein | Statt eines Abholorts: 1 bis 5 Dinge, die wie die Kinder auf den Fahrrädern durch den Ort laufen und alle eingesammelt werden müssen, z. B. `[{"name": "Glitzerstern", "emoji": "🦄"}]`. Optional je Eintrag: `color` (Farbe von Name und Punkt auf der Übersichtskarte), `speed` (Standard 8) |
 | `mission_end` | ja | Ziel: eine Orts-ID oder ein Punkt `[X, Y]` |
+| `theme` | nein | `"winter"`: Solange die Mission läuft, ist die Karte verschneit und es schneit. Danach wird es wieder Sommer. |
 | `greeting` | nein | Begrüßung, Standard: `Hey {name}!` |
 | `pickup_message` | nein | Meldung beim Abholen |
 | `success_message` | nein | Nachricht aufs Handy, wenn die Mission geschafft ist |
@@ -158,6 +160,8 @@ Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://loca
 **Ohne Skript, z. B. auf GitHub Pages:** `editor.html` funktioniert genauso, speichert aber im Local Storage des Browsers. Das Spiel lädt diese Missionen zusätzlich, sie sind also im selben Browser sofort spielbar, aber nicht für andere. Mit ⬇ lässt sich eine Mission als JSON-Datei herunterladen, um sie später in den Ordner zu übernehmen (Datei nach `missions/` kopieren und in `index.json` eintragen).
 
 `index.html?mission=m_006.json` lässt das Handy nach etwa 3 Sekunden mit genau dieser Mission klingeln – so funktioniert der 🎮-Knopf.
+
+**Geheime Missionen:** Eine Missionsdatei, die *nicht* in `missions/index.json` steht, ruft nie zufällig an. Sie kommt nur über ihren Dateinamen ohne `.json`: `index.html?mission=2412` lädt [missions/2412.json](missions/2412.json) – die Weihnachtsmission, in der das Christkind Hilfe beim Einsammeln von drei Prinzessinnen-Einhörnern braucht.
 
 ## Projektstruktur
 

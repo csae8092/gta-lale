@@ -1,0 +1,16 @@
+{
+    "title": "Die verlorenen Einhörner",
+    "caller": "christkind",
+    "picture": "🎄 🦄 👑",
+    "theme": "winter",
+    "greeting": "Hallo {name}! Hier ist das Christkind. 🎄",
+    "description": "Ich brauche deine Hilfe! Drei Prinzessinnen-Einhörner sind mir davongelaufen. Jetzt laufen sie irgendwo in Langenlebarn herum. Folge dem Pfeil, sammle alle drei ein und bring sie zu Ronja nach Hause.",
+    "collect": [
+        {"name": "Glitzerstern", "emoji": "🦄", "color": "#c2409b"},
+        {"name": "Zuckerwatte", "emoji": "🦄", "color": "#e0629a", "speed": 50},
+        {"name": "Mondprinzessin", "emoji": "🦄", "color": "#8a4fd8", "speed": 50}
+    ],
+    "mission_end": "zuhause",
+    "pickup_message": "Alle drei Einhörner sind im Auto! Schnell zu Ronja nach Hause. 🦄🦄🦄",
+    "success_message": "Danke, {name}! Alle drei Einhörner sind bei Ronja und kuscheln sich schon ein. Als kleines Dankeschön hat das Christkind etwas auf das Handy deiner Eltern gezaubert. 🎁 Mama oder Papa sollen jetzt ihre NÖ-Card App öffnen!"
+}
