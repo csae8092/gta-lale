@@ -44,7 +44,7 @@ Anleitung, Missionskarte und Übersichtskarte lassen sich mit × schließen und 
 
 ### Ton
 
-Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Ein eingehender Anruf klingelt mit einem klassischen Handy-Trillern, das Blaulicht hat ein Martinshorn (Tatü-tata). Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
+Der Motor wird aus einzelnen, leicht unregelmäßigen Zündstößen eines Vierzylinders erzeugt, die mit der Drehzahl schneller werden; beim Gasgeben kommt ein Ansauggeräusch dazu, und er schaltet hörbar durch die Gänge. Beim Abholen klingt ein kurzer Akkord, eine geschaffte Mission wird mit einer kleinen Fanfare gefeiert. Ein eingehender Anruf klingelt mit einem klassischen Handy-Trillern, das Blaulicht hat ein Martinshorn (Tatü-tata). Im Hintergrund läuft eine eigens komponierte, flotte Polka mit Umpa-Bass, Xylophon und Holzblock; jede zweite Runde übernimmt ein Kazoo die Melodie, dazwischen gibt es ein „Boing“ und eine Lotuspfeife. Ist die Karte winterlich (Missionsfeld `theme`), spielt stattdessen „O Tannenbaum“ als Walzer mit Glockenspiel, Flöte und Schlittenglöckchen. Über 🔊 öffnest du ein Menü, in dem du die Lautstärke von Geräuschen und Musik getrennt einstellst; die Einstellungen bleiben im Browser gespeichert. Alle Klänge werden mit der Web Audio API in [audio.js](audio.js) erzeugt; es werden keine Audiodateien geladen.
 
 ## Lokal starten
 
@@ -86,7 +86,7 @@ Jede Mission ist eine JSON-Datei im Ordner [missions/](missions/). Damit das Spi
 | `mission_location` | ja (außer mit `collect`) | Abholort: eine Orts-ID (z. B. `"bahnhof"`) oder ein Punkt `[X, Y]` |
 | `collect` | nein | Statt eines Abholorts: 1 bis 5 Dinge, die wie die Kinder auf den Fahrrädern durch den Ort laufen und alle eingesammelt werden müssen, z. B. `[{"name": "Glitzerstern", "emoji": "🦄"}]`. Optional je Eintrag: `color` (Farbe von Name und Punkt auf der Übersichtskarte), `speed` (Standard 8) |
 | `mission_end` | ja | Ziel: eine Orts-ID oder ein Punkt `[X, Y]` |
-| `theme` | nein | `"winter"`: Solange die Mission läuft, ist die Karte verschneit und es schneit. Danach wird es wieder Sommer. |
+| `theme` | nein | `"winter"`: Solange die Mission läuft, ist die Karte verschneit, es schneit und die Musik spielt „O Tannenbaum“. Danach wird es wieder Sommer. |
 | `greeting` | nein | Begrüßung, Standard: `Hey {name}!` |
 | `pickup_message` | nein | Meldung beim Abholen |
 | `success_message` | nein | Nachricht aufs Handy, wenn die Mission geschafft ist |

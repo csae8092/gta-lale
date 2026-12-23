@@ -276,8 +276,7 @@ const GameAudio = (() => {
   // lead (every second pass played by a kazoo), wood block, and a "boing" and
   // a slide whistle for fun. Positions and lengths are in sixteenth notes;
   // notes are MIDI numbers.
-  const tempo = 132;
-  const sixteenth = 60 / tempo / 4;
+  const polkaSixteenth = 60 / 132 / 4;
   const chords = {
     C: { root: 36, fifth: 43, notes: [60, 64, 67] },
     F: { root: 41, fifth: 36, notes: [60, 65, 69] },
@@ -294,7 +293,6 @@ const GameAudio = (() => {
     ["G", [[0, 2, 79], [3, 1, 79], [4, 2, 81], [6, 2, 83], [8, 2, 86], [10, 2, 83], [12, 4, 79]]],
     ["C", [[0, 2, 84], [4, 2, 79], [8, 2, 72]], "whistle"]
   ];
-  const stepsPerLoop = bars.length * 16;
   let musicEcho;
   let nextStep = 0;
   let nextStepTime = 0;
@@ -368,7 +366,8 @@ const GameAudio = (() => {
     noise({ time, duration: 0.02, volume: 0.03, destination: musicBus, highpass: 3000 });
   }
 
-  function scheduleStep(step, time) {
+  function schedulePolkaStep(step, time) {
+    const stepsPerLoop = bars.length * 16;
     const loop = Math.floor(step / stepsPerLoop);
     const inLoop = step % stepsPerLoop;
     const [chordName, melody, effect] = bars[Math.floor(inLoop / 16)];
@@ -378,7 +377,7 @@ const GameAudio = (() => {
 
     for (const [start, length, midi] of melody) {
       if (start !== position) continue;
-      if (kazooPass) kazoo(midi - 12, time, length * sixteenth * 0.92);
+      if (kazooPass) kazoo(midi - 12, time, length * polkaSixteenth * 0.92);
       else xylophone(midi, time);
     }
     // Oom: bass on the beat, alternating root and fifth.
@@ -403,13 +402,121 @@ const GameAudio = (() => {
     }
   }
 
+  // "O Tannenbaum" (traditional German carol) as a gentle waltz in F major at
+  // 96 BPM for the winter map: glockenspiel lead (every second pass a soft
+  // flute), oom-pah-pah bass and sleigh bells. Bars have 12 sixteenths; the
+  // chords change per beat.
+  const waltzSixteenth = 60 / 96 / 4;
+  const waltzChords = {
+    F: { root: 41, notes: [57, 60, 65] },
+    Bb: { root: 46, notes: [58, 62, 65] },
+    C7: { root: 36, notes: [58, 60, 64] }
+  };
+  const treeStart = [
+    [["F", "F", "C7"], [[0, 3, 65], [3, 1, 65], [4, 4, 65], [8, 4, 67]]],
+    [["F", "F", "F"], [[0, 3, 69], [3, 1, 69], [4, 6, 69], [10, 2, 69]]],
+    [["C7", "C7", "C7"], [[0, 2, 67], [2, 2, 69], [4, 4, 70], [8, 4, 64]]]
+  ];
+  const tree = [
+    ...treeStart,
+    [["C7", "F", "F"], [[0, 4, 67], [4, 4, 65], [10, 2, 72]]],
+    [["F", "Bb", "F"], [[0, 2, 72], [2, 2, 69], [4, 6, 74], [10, 2, 72]]],
+    [["C7", "C7", "C7"], [[0, 2, 72], [2, 2, 70], [4, 6, 70], [10, 2, 70]]],
+    [["C7", "C7", "C7"], [[0, 2, 70], [2, 2, 67], [4, 6, 72], [10, 2, 70]]],
+    [["F", "F", "F"], [[0, 2, 70], [2, 2, 69], [4, 6, 69], [10, 2, 60]]],
+    ...treeStart,
+    [["C7", "F", "F"], [[0, 4, 67], [4, 4, 65], [8, 4, 60]]]
+  ];
+
+  // Struck metal bar with a bright overtone and a music-box echo.
+  function glockenspiel(midi, time) {
+    const frequency = midiToHz(midi + 12);
+    note({ frequency, time, duration: 0.9, type: "sine", volume: 0.16, attack: 0.002, destination: musicBus, echo: 0.35 });
+    note({ frequency: frequency * 2.76, time, duration: 0.18, type: "sine", volume: 0.035, attack: 0.001, destination: musicBus });
+  }
+
+  // Soft breathy flute: triangle with gentle vibrato.
+  function flute(midi, time, duration) {
+    const oscillator = context.createOscillator();
+    const vibrato = context.createOscillator();
+    const depth = context.createGain();
+    const gain = context.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.value = midiToHz(midi + 12);
+    vibrato.frequency.value = 5;
+    depth.gain.value = 12;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.12, time + 0.06);
+    gain.gain.setValueAtTime(0.12, time + Math.max(0.06, duration - 0.08));
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    vibrato.connect(depth);
+    depth.connect(oscillator.detune);
+    oscillator.connect(gain);
+    gain.connect(musicBus);
+    noise({ time, duration: 0.05, volume: 0.008, destination: musicBus, highpass: 4000 });
+    for (const source of [oscillator, vibrato]) {
+      source.start(time);
+      source.stop(time + duration + 0.05);
+    }
+  }
+
+  function sleighBells(time, volume) {
+    for (let i = 0; i < 3; i++) {
+      noise({ time: time + i * 0.018, duration: 0.05, volume: volume * (1 - i * 0.25), destination: musicBus, highpass: 7500 });
+    }
+  }
+
+  function scheduleTreeStep(step, time) {
+    const stepsPerLoop = tree.length * 12;
+    const loop = Math.floor(step / stepsPerLoop);
+    const inLoop = step % stepsPerLoop;
+    const [beatChords, melody] = tree[Math.floor(inLoop / 12)];
+    const position = inLoop % 12;
+    const flutePass = loop % 2 === 1;
+
+    for (const [start, length, midi] of melody) {
+      if (start !== position) continue;
+      if (flutePass) flute(midi, time, length * waltzSixteenth * 0.95);
+      else glockenspiel(midi, time);
+    }
+    if (position % 4 === 0) {
+      const chord = waltzChords[beatChords[position / 4]];
+      if (position === 0) {
+        // Oom: bass on the downbeat.
+        note({ frequency: midiToHz(chord.root), time, duration: 0.5, type: "triangle", volume: 0.24, attack: 0.006, destination: musicBus });
+      } else {
+        // Pah-pah: soft chords on beats two and three.
+        for (const midi of chord.notes) {
+          note({ frequency: midiToHz(midi), time, duration: 0.22, type: "sine", volume: 0.035, attack: 0.01, destination: musicBus });
+        }
+      }
+      sleighBells(time, position === 0 ? 0.03 : 0.02);
+    }
+    if (position % 4 === 2) sleighBells(time, 0.012);
+  }
+
+  const songs = {
+    polka: { sixteenth: polkaSixteenth, scheduleStep: schedulePolkaStep },
+    tannenbaum: { sixteenth: waltzSixteenth, scheduleStep: scheduleTreeStep }
+  };
+  let song = songs.polka;
+
   function scheduler() {
     const lookahead = 0.15;
     while (nextStepTime < context.currentTime + lookahead) {
-      if (volumes.music > 0) scheduleStep(nextStep, nextStepTime);
+      if (volumes.music > 0) song.scheduleStep(nextStep, nextStepTime);
       nextStep++;
-      nextStepTime += sixteenth;
+      nextStepTime += song.sixteenth;
     }
+  }
+
+  // "polka" or "tannenbaum"; a new song starts from its beginning.
+  function setSong(name) {
+    const next = songs[name] || songs.polka;
+    if (next === song) return;
+    song = next;
+    nextStep = 0;
+    if (context) nextStepTime = Math.max(nextStepTime, context.currentTime + 0.3);
   }
 
   function startMusic() {
@@ -457,5 +564,5 @@ const GameAudio = (() => {
     return true;
   }
 
-  return { start, setVolumes, engine: setEngine, pickup, success, ring, stopRing, pickupPhone, siren: setSiren, supported: Boolean(window.AudioContext) };
+  return { start, setVolumes, setSong, engine: setEngine, pickup, success, ring, stopRing, pickupPhone, siren: setSiren, supported: Boolean(window.AudioContext) };
 })();

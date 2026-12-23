@@ -197,7 +197,8 @@
       flowers: ["#ffd568", "#f58ba1"], waterway: "#79cbd7",
       roadEdge: "#9eb995", road: "#fff8e4", primary: "#ffedbb", primaryDash: "#ddcda9",
       rail: "#8c9884", railTies: "#f4efda", buildingShadow: "#9fbb92", roofStroke: "#a6776e", snow: false,
-      miniRoadEdge: "#8fa886", miniPrimaryEdge: "#c79561", miniRoad: "#f9f6e5", miniPrimary: "#f8e5bb", snowfall: false
+      miniRoadEdge: "#8fa886", miniPrimaryEdge: "#c79561", miniRoad: "#f9f6e5", miniPrimary: "#f8e5bb", snowfall: false,
+      song: "polka"
     },
     winter: {
       ground: "#eef4f8", areaStroke: "#c9d9e3", areaDefault: "#e8f0f5",
@@ -210,13 +211,16 @@
       flowers: null, waterway: "#a7d4e4",
       roadEdge: "#aebfca", road: "#dfe6eb", primary: "#d7dfe6", primaryDash: "#bac6cf",
       rail: "#8d99a3", railTies: "#eef2f5", buildingShadow: "#c3d1da", roofStroke: "#8a96a0", snow: true,
-      miniRoadEdge: "#a5b6c1", miniPrimaryEdge: "#a5b6c1", miniRoad: "#dfe6eb", miniPrimary: "#d7dfe6", snowfall: true
+      miniRoadEdge: "#a5b6c1", miniPrimaryEdge: "#a5b6c1", miniRoad: "#dfe6eb", miniPrimary: "#d7dfe6", snowfall: true,
+      song: "tannenbaum"
     }
   };
   let theme = themes.summer;
 
   function setTheme(name) {
-    theme = themes[name] || themes.summer;
+    const next = themes[name] || themes.summer;
+    if (next !== theme) GameAudio.setSong(next.song);
+    theme = next;
   }
 
   function drawArea(area) {
