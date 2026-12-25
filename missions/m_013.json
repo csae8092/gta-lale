@@ -1,0 +1,11 @@
+{
+    "title": "Sebi will nach Hause",
+    "caller": "papa",
+    "person": "sebi",
+    "picture": "🧑 🏠 😢",
+    "description": "Sebi ist beim Sportplatz  Sebi will nach Hause. Aber er weiẞ nicht mehr nach Haus.",
+    "mission_location": "sportplatz",
+    "mission_end": "sebis_haus",
+    "pickup_message": "Danke, dass du kommst! Auf geht's zu Sebis",
+    "success_message": "Danke, {name}! Mission geschafft."
+}

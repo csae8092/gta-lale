@@ -7,7 +7,7 @@
     {"id": "opa", "first_name": "Josef", "last_name": "Huber", "nickname": "Opa", "age": 75, "emoji": ":opa_glatze:", "home": [1.3, 738.5]},
     {"id": "hoppel", "first_name": "Hoppel", "last_name": "Huber", "age": 3, "emoji": "🐰", "home": [1.3, 738.5]},
     {"id": "reinhard", "first_name": "Reinhard", "last_name": "Berger", "age": 46, "emoji": ":bub_haube:", "home": [924.4, 539.9]},
-    {"id": "sebi", "first_name": "Sebastian", "last_name": "Wagner", "nickname": "Sebi", "age": 41, "emoji": ":mann_lang:", "home": [486.8, 838.6]},
+    {"id": "sebi", "first_name": "Sebastian", "last_name": "Wagner", "nickname": "Sebi", "age": 41, "emoji": ":mann_lang:", "home": [1027.5, 530.2]},
     {"id": "flo", "first_name": "Florian", "last_name": "Gruber", "nickname": "Wirt Flo", "age": 52, "emoji": ":koch:", "home": [802.5, 772.0]},
     {"id": "yassi", "first_name": "Yassin", "last_name": "Mayer", "nickname": "Yassi", "age": 10, "emoji": ":bub_kappe:", "home": null},
     {"id": "lisa", "first_name": "Lisa", "last_name": "Hofer", "nickname": "Lehrerin Lisa", "age": 34, "emoji": ":frau_dutt:", "home": [756.9, 549.0]},
