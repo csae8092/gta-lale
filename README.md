@@ -149,6 +149,8 @@ Auf der Startseite stehen alle Missionen; antippen bearbeitet, 🗑 löscht. Ein
 
 Über die Reiter **🧑 Personen** und **📍 Orte** lassen sich Personen und Orte anlegen, ändern und löschen. Bei einer Person wählst du den Wohnort aus der Liste der Orte, bei einem Ort tippst du auf die Karte und wählst, wer dort wohnt. `home` und `home_of` bleiben dabei automatisch zusammenpassend. Personen und Orte, die eine Mission verwendet, lassen sich nicht löschen. Das Bearbeiten funktioniert nur mit dem lokalen Server (siehe unten), der in `data/persons.json` und `data/places.json` schreibt; ohne ihn sind die Listen nur zum Anschauen.
 
+**Gesicht selber bauen:** Im Personen-Formular öffnet **🎨 Gesicht selber bauen** einen Baukasten mit großer Vorschau. Über Reiter wählst du Haut, Frisur (auch kurz, schulterlang, lang, sehr lang), Haarfarbe, Augenfarbe, Brille, Bart, Kleidung und Kleiderfarbe, etwas für den Kopf (z. B. Kappe, Krone, Zauberhut, Einhorn-Haarreif, Weihnachtsmütze), ein Spielzeug (z. B. Teddy, Ball, Luftballon, Zauberstab) und Extras wie Sommersprossen oder Wimpern. Jede Auswahl ist als kleines Bild zu sehen, so geht es auch ohne Lesen. 🎲 würfelt ein Gesicht aus. Gespeichert wird das Gesicht als Kürzel im Feld `emoji`, z. B. `":gesicht_080200c52a01:"`; es funktioniert damit überall, wo auch `":trainer:"` geht. Gezeichnet wird es von [faces.js](faces.js). Neue Teile dort immer nur **hinten** an die Listen anhängen, sonst ändern sich gespeicherte Gesichter.
+
 **Lokal mit Speichern in den Ordner:**
 
 ```bash
@@ -173,6 +175,7 @@ Das Skript (nur Python-Standardbibliothek) startet einen Server auf <http://loca
 | [missions/](missions/) | Missionen als JSON, aufgelistet in `missions/index.json` |
 | [data/](data/) | Personen (`persons.json`) und Orte (`places.json`) |
 | [entities.js](entities.js) | Lädt Personen und Orte und löst die Verweise in den Missionen auf (Spiel und Editor) |
+| [faces.js](faces.js) | Zeichnet selbst gebaute Gesichter (`:gesicht_…:`) aus Haaren, Augen, Kleidung, Hut, Spielzeug … |
 | [map-data.js](map-data.js) | Vorbereitete Karten­daten (Straßen, Gebäude, Flächen, Bahn, Gewässer) als `MAP_DATA` – wird erzeugt, nicht von Hand bearbeiten |
 | [scripts/build_map_data.py](scripts/build_map_data.py) | Erzeugt `map-data.js` aus OpenStreetMap |
 | [editor.html](editor.html), [editor.js](editor.js), [editor.css](editor.css) | Missions-Werkstatt (Editor für Kinder) |
