@@ -881,20 +881,104 @@
     return { input, element: h("div", { class: "field" }, h("label", { for: input.id }, label), input) };
   }
 
-  // Emoji field with suggestions from the picker groups.
-  function emojiField(data, groups) {
+  // Emoji field with suggestions from the picker groups. With `faces`, a
+  // button opens the face builder below the form (returned as `builder`).
+  function emojiField(data, groups, { faces = false } = {}) {
     const field = entityField(data, "emoji", "Bild", { maxLength: 32, class: "text-input emoji-input" });
     const preview = h("span", { class: "emoji-preview", "aria-hidden": "true" });
-    const showPreview = () => Pictures.fill(preview, Pictures.tokens().includes(data.emoji?.trim()) ? data.emoji : "");
+    const showPreview = () => Pictures.fill(preview, Pictures.isToken(data.emoji) ? data.emoji : "");
+    const setEmoji = emoji => { data.emoji = emoji; field.input.value = emoji; showPreview(); };
     field.input.addEventListener("input", showPreview);
     field.element.append(preview);
     showPreview();
     const suggestions = emojiGroups.filter(([name]) => groups.includes(name)).flatMap(([, list]) => list);
     const grid = h("div", { class: "emoji-grid small" }, suggestions.map(emoji => h("button", {
       type: "button", "aria-label": Pictures.label(emoji),
-      onclick: () => { data.emoji = emoji; field.input.value = emoji; showPreview(); }
+      onclick: () => { setEmoji(emoji); builder.replaceChildren(); }
     }, emoji)));
-    return h("div", {}, field.element, grid);
+    const builder = h("div", { class: "face-builder-wrap" });
+    if (!faces) return { element: h("div", {}, field.element, grid), builder };
+    const openBuilder = () => {
+      builder.replaceChildren(faceBuilder(data.emoji, setEmoji, () => builder.replaceChildren()));
+      if (!Faces.isToken(data.emoji)) setEmoji(Faces.toToken(Faces.defaults));
+      builder.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const button = h("button", { class: "big-button face-button", type: "button", onclick: openBuilder }, "🎨 Gesicht selber bauen");
+    return { element: h("div", {}, field.element, button, grid), builder };
+  }
+
+  // ----- Face builder -----
+
+  // [key, tab label, kind]: kind "faces" shows small faces, "colors" swatches.
+  const faceTabs = [
+    ["skin", "🖐️ Haut", "colors"],
+    ["hair", "💇 Frisur", "faces"],
+    ["hairColor", "🎨 Haarfarbe", "colors"],
+    ["eyes", "👀 Augen", "colors"],
+    ["glasses", "👓 Brille", "faces"],
+    ["beard", "🧔 Bart", "faces"],
+    ["shirt", "👕 Kleidung", "faces"],
+    ["shirtColor", "🖍️ Kleiderfarbe", "colors"],
+    ["hat", "👑 Auf dem Kopf", "faces"],
+    ["toy", "🧸 Spielzeug", "faces"],
+    ["extras", "✨ Extras", "faces"]
+  ];
+  const faceOptions = {
+    skin: Faces.options.skins, hair: Faces.options.hairStyles, hairColor: Faces.options.hairColors,
+    eyes: Faces.options.eyeColors, glasses: Faces.options.glassesList, beard: Faces.options.beards,
+    shirt: Faces.options.shirts, shirtColor: Faces.options.shirtColors, hat: Faces.options.hats,
+    toy: Faces.options.toys, extras: Faces.options.extras
+  };
+
+  // Big preview plus one tab per part. Every change calls onChange(token).
+  function faceBuilder(token, onChange, onClose) {
+    let face = Faces.fromToken(token) || { ...Faces.defaults, extras: [] };
+    let tab = "hair";
+    const big = h("img", { class: "face-big", alt: "Dein Gesicht" });
+    const tabs = h("div", { class: "tabs" });
+    const grid = h("div", { class: "face-grid" });
+
+    const swatch = ([, , value]) => Array.isArray(value) ? value[0] : value;
+    const isSelected = (key, value) => key === "extras" ? face.extras.includes(value) : face[key] === value;
+    const variant = (key, value) => key === "extras"
+      ? { ...face, extras: face.extras.includes(value) ? face.extras : [...face.extras, value] }
+      : { ...face, [key]: value };
+
+    function choose(key, value) {
+      if (key === "extras") {
+        face = { ...face, extras: face.extras.includes(value) ? face.extras.filter(item => item !== value) : [...face.extras, value] };
+      } else {
+        face = { ...face, [key]: value };
+      }
+      render();
+      onChange(Faces.toToken(face));
+    }
+
+    function render() {
+      big.src = Faces.src(face);
+      tabs.replaceChildren(...faceTabs.map(([key, label]) => h("button", {
+        class: `tab${key === tab ? " selected" : ""}`, type: "button", onclick: () => { tab = key; render(); }
+      }, label)));
+      const [, , kind] = faceTabs.find(([key]) => key === tab);
+      grid.replaceChildren(...faceOptions[tab].map(option => {
+        const [value, label] = option;
+        const look = kind === "colors"
+          ? h("span", { class: "swatch", style: `background:${swatch(option)}` })
+          : h("img", { src: Faces.src(variant(tab, value)), alt: "" });
+        return h("button", {
+          class: `face-option${isSelected(tab, value) ? " selected" : ""}`, type: "button",
+          "aria-pressed": String(isSelected(tab, value)), onclick: () => choose(tab, value)
+        }, look, h("small", {}, label));
+      }));
+    }
+    render();
+
+    return h("section", { class: "face-builder" },
+      h("div", { class: "face-stage" },
+        big,
+        h("button", { class: "big-button plain", type: "button", onclick: () => { face = Faces.random(); render(); onChange(Faces.toToken(face)); } }, "🎲 Zufall"),
+        h("button", { class: "big-button green", type: "button", onclick: onClose }, "✅ Fertig")),
+      h("div", { class: "face-panel" }, h("h3", {}, "Bau dein Gesicht!"), tabs, grid));
   }
 
   // Chips where one (single) or several (multiple) can be selected.
@@ -969,6 +1053,7 @@
       saveEntities(persons.filter(person => person.id !== id), without(id), "persons", "🗑 Person gelöscht.", warningElement);
     };
 
+    const picture = emojiField(data, ["Menschen", "Gesichter", "Tiere"], { faces: true });
     const content = h("div", { class: "entity-form" },
       h("div", {},
         entityField(data, "first_name", "Vorname").element,
@@ -977,7 +1062,8 @@
         entityField(data, "age", "Alter", { type: "number", min: 0, max: 150, inputMode: "numeric" }).element,
         h("div", { class: "field" }, h("label", {}, "Wohnt bei"),
           choiceChips([["", "🚫 kein Wohnort"], ...places.map(place => [place.id, `${place.emoji} ${place.name}`])], homeId, false, value => { homeId = value; }))),
-      emojiField(data, ["Menschen", "Gesichter", "Tiere"]));
+      picture.element,
+      picture.builder);
     entityCard(existing ? `${existing.emoji} ${Entities.personName(existing)} bearbeiten` : "Neue Person", "persons", content, save,
       existing ? deleteControl(personUses(id), "Diese Person", remove) : null, warningElement);
   }
@@ -1034,7 +1120,7 @@
         h("div", { class: "field" }, h("label", {}, "Wer wohnt hier?"),
           choiceChips(persons.map(person => [person.id, `${person.emoji} ${Entities.personName(person)}`]), residents, true, value => { residents = value; }),
           h("p", { class: "hint" }, "Wer schon woanders wohnt, zieht hierher um.")),
-        emojiField(data, ["Orte", "Gebäude", "Dinge"])));
+        emojiField(data, ["Orte", "Gebäude", "Dinge"]).element));
     entityCard(existing ? `${existing.emoji} ${existing.name} bearbeiten` : "Neuer Ort", "places", content, save,
       existing ? deleteControl(placeUses(id), "Dieser Ort", remove) : null, warningElement);
   }
